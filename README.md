@@ -15,7 +15,7 @@ It implements the approach in Andrew Marritt's article [“Should you replace Sa
 ## What it does
 
 - **Build it with me.** A guided start for people new to decision trees. It asks one question per screen: what you are deciding, your options, the yardstick you measure them against, whether each option is settled or could go more than one way (up to four), how likely each way is, and what each costs or brings. Ranges are asked ends first and the most likely value last, which keeps people from anchoring on one figure, and chances are asked as "how many out of 100". The last way takes the rest, and the "Most" ends of the others are kept to 100 in 100 at most, so the chances add up in every simulated world. A summary reads it all back in plain words before it builds an ordinary tree with shared numbers, which you can then change like any other: add more ways, or split any way further, right on the tree.
-- **Build the tree by typing.** Options and outcomes are cards you type into. Press Enter in a name to add the next one, and click **+ what could happen?** to split an option into chance outcomes. **+ Add an outcome**, at the end of each group, adds another, and the ✕ that appears when you hover over a chance circle clears its whole group (and anything below it) in one click, with Undo; any outcome can split again.
+- **Build the tree by typing.** Options and outcomes are cards you type into. Press Enter in a name to add the next one, and click **+ Add outcomes** to split an option into chance outcomes. **+ Add an outcome**, at the end of each group, adds another, and the ✕ that appears when you hover over a chance circle clears its whole group (and anything below it) in one click, with Undo; any outcome can split again.
 - **Uncertainty is typed, not configured.** Any field takes a range such as `-37k to -25k ~-30k`, and it's simulated automatically.
 - **Where it stands, updated live.** Which option leads on your likely values, by how much, how often it comes out best across 10,000 plausible worlds, and whether that makes the lead safe. A chart shows every option's likely value, its spread and how often it comes out best. When an option that is behind on likely values still wins often, it says so, and names the number that mostly decides it.
 - **What would change your mind.** Right under the verdict. For each estimate, the value at which the leading option changes, flagged when it falls inside your own range. This is the number the discussion should be about. Costs and gaps are stated by size (“if an exit costs more than $43,333”), so nobody has to reason about “rising above a negative number”.
@@ -27,9 +27,19 @@ It implements the approach in Andrew Marritt's article [“Should you replace Sa
 
 ## Quick start
 
-1. Open the app. **▶ Watch the 4-minute demo** (under the header, and in the **How it works** window) introduces the tool and walks through **Build it with me** on a real case. A welcome window asks how you want to start: **Build it with me** (recommended for your own decision), **Explore an example** (the worked **Should we replace Sam?** case, which a **How it works** window walks through step by step; reopen it any time from the **?** button in the header), the demo, or a blank tree. Behind it is a clean workspace, and closing the window leaves you there. The app starts fresh every time you open it, so your tree is kept only while the tab is open.
-2. Change any number on the tree or in **Shared numbers**, and watch the panel on the right (at the top on a phone): which option leads, then what would change your mind. The tree opens fitted to its panel, but never below 85% so it stays readable; drag to see the rest, and **Fit** shrinks it to fit whatever its size. Any field holding a name or a formula shows what it comes to, such as `= −$13,000`.
-3. Click **Build it with me** to be walked through your own decision one question at a time, or **New blank tree** to build it yourself.
+1. Choose **Build it with me** for a guided decision, **New blank tree** for direct editing, or **Import a saved tree** for a local JSON file. The four-minute demo and **How it works** explain the method.
+2. In the worked example, change the coaching success chance from 30% to 45% and select **Explore the example**. The editor opens with your chosen rate. Switch between 30% and 45% above the tree to see how path probabilities change the expected value. You can edit any other input too.
+3. Use **Tree**, **Shared numbers** and **Results** to move around. On narrow screens the outcomes appear underneath each parent. On wider screens drag to pan, or use **Fit**, **Reset** and the zoom controls. **‹ Foldback** returns to the start screen without discarding the active tree.
+4. Select a switch-point estimate in the results to edit it. Expand **Go deeper** for pairwise comparisons, the value of information and a diagnostic trial. Copy a **Meeting note** or choose **Export JSON** to save an editable file.
+
+### Reading a decision
+
+Managers and HR partners can compare one decision at a time against the same baseline and period. Enter costs as negative and benefits as positive, all in the same units. The currency control changes the display symbol only. The example uses illustrative inputs.
+
+- **Path total** adds all the cash flows along one route. **Expected value (EV)** combines those totals using conditional probabilities. Higher is better, including when all options lose money.
+- The plot shows each EV as a dot on one common scale. Lines span the 2.5th to 97.5th percentiles of EV across valid simulations. These are scenarios conditional on the ranges you entered. They describe uncertainty in EV, distinct from the outcomes of a single choice.
+- **Best in** is each option’s share of first places among valid simulations. Tied options share each first place equally. **Head to head** counts strict wins against just one alternative. An option can lead at the likely inputs and lose more often when estimates vary.
+- Switch points are approximate and local to the values tested. Select one to investigate its evidence. Consider important consequences missing from the model before deciding.
 
 ### What you can type in a field
 
@@ -46,7 +56,7 @@ It implements the approach in Andrew Marritt's article [“Should you replace Sa
 
 **Sign convention:** costs are negative and gains positive, everywhere. That keeps every formula a plain sum.
 
-**Certain value** on an option is what choosing it costs or earns for sure, before anything uncertain happens. **Value if it happens** on an outcome is added only on that path. The number at the end of each path, in the Result column, is the path total.
+**Certain value** on an option is what choosing it costs or earns for sure, before anything uncertain happens. **Value if it happens** on an outcome is added only on that path. The number at the end of each path, in the Path total column, is the path total.
 
 ### Advanced formulas
 
@@ -71,7 +81,7 @@ Formulas can also use `min(a, b)`, `max(a, b)` and `if(test, a, b)`, for example
 | Ranges | Each range becomes a Beta curve stretched between Low and High, with its median at Likely. The spread is a PERT-style default (a + b = 6). Low and High are hard limits: nothing outside them is simulated. |
 | Plausible worlds | 10,000 draws per range, taken by inverse-CDF sampling. Each shared number's draws come from the random seed (2364 by default, changeable under **Go deeper**) and the number's name, so the same tree and seed always give the same results and nothing jitters as you type. Each world folds the tree back once. Ranges are drawn independently. |
 | What would change your mind | Each estimate is swept on its own, holding the others at their likely values, and the switch points are refined by bisection. The panel says so under the list. |
-| Checking the chances | Every chance must be between 0% and 100%, and each group must add up to 100% (an empty chance takes the rest). At the likely values, a group that doesn't fit pauses the results and is flagged on its card, so a missing share is never counted as an outcome worth nothing. If ranged chances fit at the likely values but not in some plausible worlds, the panel and the meeting note say in what share of worlds, and switch points ignore values where the chances stop fitting. |
+| Checking the chances | Every chance must be between 0% and 100%, and each group must add up to 100% (an empty chance takes the rest). At the likely values, a group that doesn't fit pauses the results and is flagged on its card, so a missing share is never counted as an outcome worth nothing. Simulations with invalid chances are excluded from all summaries, including information values. The panel and the meeting note report the exclusion count. If none are valid, results pause. A formula that produces a non-finite value also pauses results. |
 | What is worth finding out | EVPPI by regressing each option's value on one estimate with a cubic smoother, in the style of Strong, Oakley & Brennan (2014), ranked from largest. Estimates whose EVPPI rounds to zero are listed as not changing the choice on their own. EVPI (knowing everything) comes straight from the simulated worlds. Both are ceilings, not the value of a real study. |
 | Diagnostic month | Exact Bayesian analysis of a yes/no signal on one chance, with the same accuracy for good and bad results. The app computes the value of deciding after the signal and compares it with the cost. |
 | Values | No attitude to risk (averages only), with no discounting. |
@@ -114,11 +124,9 @@ The one figure that doesn't match is the value of pinning down Sam's gap. The ap
 
 ## Privacy and storage
 
-- Everything runs in the browser. The app makes no network calls apart from loading Google Fonts and, only when you open it, the demo video from the same site.
-- Your tree is kept only while its browser tab is open (sessionStorage). It survives a reload, and it's gone when you close the tab, so nothing about a real person stays on the device. Every new visit starts with the welcome window. If you've changed the tree, the browser asks before the tab closes.
-- Nothing is sent anywhere, and trees can't be shared through the app.
-- The browser remembers only your theme and a tree zoom you picked yourself.
-- Under strict data-protection policies, delete the two Google Fonts lines at the top of `index.html`. The app then uses system fonts, with nothing else lost.
+- Calculation and editing run in the browser. The app uses system fonts. The demo video loads only when requested.
+- The active tree lives in sessionStorage and survives a reload in the same tab. Theme and manual zoom are browser preferences. Wizard drafts last until reload.
+- **Export JSON** writes a local file containing the full tree, labels, shared inputs, evidence, diagnostic settings and random seed. Treat the file and any copied notes as sensitive. The app never uploads them. **Import** validates the file structure, restores the inputs and recalculates results. **Undo** restores the previous tree after loading a file.
 
 ## Deploy your own copy
 

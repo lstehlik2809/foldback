@@ -5,27 +5,21 @@
 <meta name="description" content="Foldback: build decision trees for people decisions, with ranges, switch points and value of information. Runs entirely in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E">
 
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem('foldback2:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>:root{
-  --paper:#EDF1F3; --surface:#FFFFFF; --surface2:#F5F7F9; --ink:#15202B; --muted:#5B6B7A; --line:#CCD6DE; --line2:#E3E9EE;
-  --dec:#1F5F8B; --dec-soft:#DCEAF4; --chance:#8A3B6B; --chance-soft:#F3E3EC; --marker:#F5D547; --ref:#C0392B; --good:#2E7D5B; --bad-soft:#F8E1DE; --warn:#8A6100; --warn-soft:#FBF1D2; --field:#7D8B99; --marker-edge:#8A6100;
-  --lift:0 1px 2px rgba(21,32,43,.06),0 8px 24px rgba(21,32,43,.08);
-  --font-h:"Bricolage Grotesque","Segoe UI",system-ui,-apple-system,sans-serif; --font-b:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --paper:#fff; --surface:#fff; --surface2:#F4F8FA; --ink:#182F3B; --text:#354C5B; --muted:#435969; --line:#CDDCE2; --line2:#DFE6EA;
+  --dec:#155D73; --hover:#0D4558; --dec-soft:#EBF3F6; --chance:#155D73; --chance-soft:#EBF3F6; --marker:#C8E1EB; --ref:#AD491C; --good:#006D59; --bad-soft:#FFF2EA; --warn:var(--ref); --warn-soft:var(--bad-soft); --field:#708593; --slate:#587187;
+  --font-b:"Segoe UI",system-ui,sans-serif; --font-h:var(--font-b);
   /* one scale for everything: five type sizes, three roundings, a 4px spacing grid */
-  --fs-1:12px; --fs-2:13px; --fs-3:15px; --fs-4:18px; --fs-5:24px;
+  --fs-1:0.85rem; --fs-2:0.94rem; --fs-3:1rem; --fs-4:1.2rem; --fs-5:1.5rem;
   --r-1:4px; --r-2:8px; --r-pill:999px;
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#10161E; --surface:#18212C; --surface2:#1F2935; --ink:#E4EAF0; --muted:#9AA9B8; --line:#314050; --line2:#263241;
-  --dec:#7DB6E3; --dec-soft:#1D3345; --chance:#DB93BF; --chance-soft:#3A2233; --marker:#E6C63A; --ref:#EF7B6C; --good:#6CC79C; --bad-soft:#3E2220; --warn:#E6C63A; --warn-soft:#3A3117; --field:#6B7E91; --marker-edge:#E6C63A;
-  --lift:0 0 0 1px #3E5064,0 8px 24px rgba(0,0,0,.35); color-scheme:dark;}}
-:root[data-theme="dark"]{--paper:#10161E; --surface:#18212C; --surface2:#1F2935; --ink:#E4EAF0; --muted:#9AA9B8; --line:#314050; --line2:#263241;
-  --dec:#7DB6E3; --dec-soft:#1D3345; --chance:#DB93BF; --chance-soft:#3A2233; --marker:#E6C63A; --ref:#EF7B6C; --good:#6CC79C; --bad-soft:#3E2220; --warn:#E6C63A; --warn-soft:#3A3117; --field:#6B7E91; --marker-edge:#E6C63A;
-  --lift:0 0 0 1px #3E5064,0 8px 24px rgba(0,0,0,.35); color-scheme:dark;}
+ :root[data-theme="dark"]{
+  --paper:#10222C; --surface:#172F3B; --surface2:#203E4D; --ink:#F4FAFC; --text:#DEECF2; --muted:#C0D4DF; --line:#41606F; --line2:#345363;
+  --dec:#95D9EF; --hover:#C8EAF6; --dec-soft:#234653; --chance:var(--dec); --chance-soft:var(--dec-soft); --marker:#83BED4; --ref:#FFB48C; --good:#83E5CB; --bad-soft:#492F25; --field:#90A7B4; --slate:#A6BECF; color-scheme:dark;
+}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-b);font-size:var(--fs-3);line-height:1.45}
@@ -37,27 +31,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .muted{color:var(--muted)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 
-/* header */
-.bar{max-width:1400px;margin:0 auto;padding:var(--s-3) var(--s-4) var(--s-1);display:flex;gap:var(--s-3);align-items:center;flex-wrap:wrap}
-.bar .logo{flex:none}
-.bar .title{flex:1 1 240px;min-width:0;font-family:var(--font-h);font-size:var(--fs-5);font-weight:650;line-height:1.25;border:1px solid transparent;background:transparent;padding:0 var(--s-1);border-radius:var(--r-1);resize:none;overflow:hidden;display:block}
-.bar .title:hover,.bar .title:focus{border-color:var(--line);background:var(--surface)}
-.starts{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.starts button{white-space:nowrap}
-.starts button,.help-btn,.bar select,.theme{height:32px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-2);font-size:var(--fs-2)}
-.starts button,.help-btn{padding:0 var(--s-3);cursor:pointer}
-.bar select{padding:0 var(--s-2);max-width:100%}
-.starts button:hover,.help-btn:hover{border-color:var(--dec);color:var(--dec)}
-.hint{max-width:1400px;margin:0 auto;padding:0 var(--s-4) var(--s-3) calc(var(--s-4) + 30px + var(--s-3));color:var(--muted);font-size:var(--fs-2)}
-.hint code{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-1);padding:0 var(--s-1);color:var(--ink)}
-
 /* layout */
-.wrap{max-width:1400px;margin:0 auto;padding:0 var(--s-4) var(--s-5);display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--s-4);align-items:start}
+.wrap{max-width:1480px;margin:0 auto;padding:0 var(--s-4) var(--s-5);display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,32vw,460px);gap:var(--s-4);align-items:start}
 @media (max-width:1000px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2)}
-/* the answer panel sits above the others */
-.side{position:sticky;top:var(--s-3);padding:var(--s-4);box-shadow:var(--lift)}
-@media (max-width:1000px){.side{position:static}}
+ .side{top:var(--s-3);background:var(--surface2)}
 
 /* ---------- the tree ---------- */
 .canvas{overflow-x:auto;padding:var(--s-1) var(--s-4) var(--s-5)}
@@ -66,21 +44,20 @@ button,input,select,textarea{font:inherit;color:inherit}
 .root{display:flex;flex-direction:column;align-items:center;flex:none}
 .sq{width:24px;height:24px;background:var(--dec-soft);border:2.5px solid var(--dec);border-radius:var(--r-1)}
 .kids{display:flex;flex-direction:column;justify-content:center;position:relative}
-.kid{display:flex;align-items:center;position:relative;padding:var(--s-2) 0 var(--s-2) 32px}
-.kid::before{content:"";position:absolute;left:0;top:50%;width:32px;border-top:2px solid var(--ink)}
-.kid::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--ink)}
+.kid{display:flex;align-items:center;position:relative;padding:var(--s-2) 0 var(--s-2) 24px}
+.kid::before{content:"";position:absolute;left:0;top:50%;width:24px;border-top:2px solid var(--slate)}
+.kid::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--slate)}
 .kid:first-child::after{top:50%}.kid:last-child::after{bottom:50%}.kid:only-child::after{display:none}
 .stem{width:24px;border-top:2px solid var(--ink);flex:none}
-.kid.best-path::before{border-top:6px solid var(--marker);box-shadow:0 1px 0 var(--marker-edge),0 -1px 0 var(--marker-edge)}
+.kid.best-path::before{border-top:5px solid var(--good)}
 .kid.adder::before{border-top-style:dashed;border-color:var(--muted)}
-.junction{position:relative;flex:none;width:56px;height:2px;background:var(--ink)}
+.junction{position:relative;flex:none;width:44px;height:2px;background:var(--slate)}
 .junction .jx{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;padding:0;border-radius:50%;background:var(--chance-soft);border:2.5px solid var(--chance);cursor:pointer;display:grid;place-items:center;font-size:10px;font-weight:700;line-height:1;color:transparent;transition:transform .12s,background-color .12s,border-color .12s}
 .jx::before{content:"";position:absolute;inset:-9px;border-radius:50%}
 .jx:hover,.jx:focus-visible,.jx.armed{transform:scale(1.3);background:var(--ref);border-color:var(--ref);color:#fff}
-.junction b{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;font-size:var(--fs-2);color:var(--chance);font-weight:700}
 .card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-2);padding:var(--s-2) var(--s-3);display:flex;flex-direction:column;gap:var(--s-1);min-width:190px;position:relative;flex:none}
 .card.opt{border-left:5px solid var(--dec)}
-.card.best{box-shadow:0 0 0 3px var(--marker),0 0 0 4px var(--marker-edge)}
+.card.best{border-color:var(--good);box-shadow:0 0 0 1px var(--good)}
 .card.out{border-left:5px solid var(--chance)}
 .card .nm{border:0;background:transparent;font-weight:700;padding:0 var(--s-1);border-radius:var(--r-1);min-width:14ch;max-width:30ch}
 .card.out .nm{font-weight:600}
@@ -90,12 +67,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .card .fields{flex-direction:column;align-items:flex-start;gap:var(--s-1)}
 .card .fields label{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:0 var(--s-2)}
 .card .fields .fl{grid-column:1/-1}
-.fields input{border:1px solid var(--field);background:var(--surface2);border-radius:var(--r-1);padding:2px var(--s-1);font-size:var(--fs-2);font-variant-numeric:tabular-nums;min-width:6ch;max-width:52ch;width:8ch}
-.fields input.capped{text-overflow:ellipsis}
+.fields textarea{border:1px solid var(--field);background:var(--surface2);border-radius:var(--r-1);padding:2px var(--s-1);font-size:var(--fs-2);font-variant-numeric:tabular-nums;min-width:6ch;width:100%}
 .fields .eq{font-size:var(--fs-2);color:var(--ink);font-weight:700;white-space:nowrap}
 .fields .eq:empty{display:none}
-.fields input.ranged{border-color:var(--chance);background:var(--chance-soft)}
-.fields input.bad{border-color:var(--ref);background:var(--bad-soft)}
+.fields textarea.ranged{border-color:var(--chance);background:var(--chance-soft)}
+.fields textarea.bad{border-color:var(--ref);background:var(--bad-soft)}
 .acts{position:absolute;right:-6px;top:-10px;display:flex;gap:var(--s-1);opacity:0;transition:opacity .12s}
 .card:hover .acts,.card:focus-within .acts{opacity:1}
 @media (hover:none){.acts{opacity:1}}
@@ -141,7 +117,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nums h2{font-size:var(--fs-4)}
 .nums p.s{margin:var(--s-1) 0 var(--s-3);color:var(--muted);font-size:var(--fs-2);max-width:90ch}
 .ntwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.nt{width:100%;border-collapse:collapse;min-width:880px}
+.nt{width:100%;border-collapse:collapse;min-width:0}
 .nt th{font-size:var(--fs-1);color:var(--muted);font-weight:600;text-align:left;padding:var(--s-1)}
 .nt td{padding:var(--s-1);vertical-align:middle}
 .nt input{width:100%;border:1px solid var(--field);background:var(--surface2);border-radius:var(--r-1);padding:var(--s-1) var(--s-2);font-size:var(--fs-2);font-variant-numeric:tabular-nums;min-width:0}
@@ -149,7 +125,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nt td.nmc{min-width:264px}
 .nt td.nmc input{background:transparent;border-color:transparent}
 .nt td.nmc input[data-f="name"]{font-weight:700}
-.nt td.nmc input[data-f="desc"]{color:var(--muted);font-size:var(--fs-1);padding-top:0}
 .nt td.nmc input:hover,.nt td.nmc input:focus{border-color:var(--line2);background:var(--surface2)}
 .nt .spark svg{display:block;width:90px}
 .nt .calc{font-size:var(--fs-1);color:var(--muted)}
@@ -160,7 +135,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nt .msg.hint{color:var(--warn)}
 .nt td.evc{white-space:nowrap}
 .nt td.evc select{border:1px solid var(--field);background:var(--surface2);border-radius:var(--r-1);padding:var(--s-1);font-size:var(--fs-2);width:88px}
-.nt td.evc select+select{margin-left:var(--s-1)}
 @media (max-width:640px){.nt td.nmc{min-width:208px}}
 .btn{border:1px solid var(--line);background:var(--surface);padding:var(--s-1) var(--s-3);border-radius:var(--r-2);cursor:pointer;font-size:var(--fs-2)}
 .btn:hover{border-color:var(--dec);color:var(--dec)}
@@ -220,16 +194,16 @@ ol.voi i{display:block;height:6px;border-radius:var(--r-1);background:var(--mute
 .side-mini .mini-txt{writing-mode:vertical-rl;font-size:var(--fs-2);white-space:nowrap}
 .side-mini .mini-txt b{background:var(--marker);color:#15202B;padding:var(--s-1) 0;border-radius:var(--r-1)}
 
-.foot{max-width:1400px;margin:0 auto;padding:0 var(--s-4) var(--s-5);color:var(--muted);font-size:var(--fs-1)}
+.foot{max-width:1480px;margin:0 auto;padding:0 var(--s-4) var(--s-5);color:var(--muted);font-size:var(--fs-1)}
 .foot a{color:var(--dec)}
 .toast{position:fixed;left:50%;bottom:calc(var(--s-4) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:var(--s-2) var(--s-2) var(--s-2) var(--s-3);border-radius:var(--r-2);font-size:var(--fs-2);display:none;gap:var(--s-2);align-items:center;z-index:30}
 .toast.on{display:flex}
 .toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:var(--r-1);padding:0 var(--s-2);cursor:pointer}
 
-/* small screens: the answer first, then the tree, then the numbers */
+/* Narrow layouts share a single column. */
 @media (max-width:1000px){
   .wrap main{display:contents}
-  .side{order:1}.treebox{order:2}#numbers{order:3;margin-top:0}
+  #numbers{margin-top:0}
   .hint{padding-left:var(--s-4)}
   .nt td.nmc{min-width:180px}
   .wrap.side-hidden{grid-template-columns:minmax(0,1fr)}
@@ -246,8 +220,6 @@ ol.voi i{display:block;height:6px;border-radius:var(--r-1);background:var(--mute
 .theme svg{width:14px;height:14px}
 @media (max-width:520px){.theme .lbl{display:none}}
 /* help window */
-.help-btn{display:inline-flex;align-items:center;gap:var(--s-2)}
-.help-btn .q{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--dec);color:var(--surface);font-weight:700;font-size:var(--fs-1);line-height:1}
 dialog.help{width:min(760px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog.help[open]{display:flex;flex-direction:column}
 dialog.help::backdrop{background:rgba(10,16,22,.55)}
@@ -275,17 +247,8 @@ dialog.help::backdrop{background:rgba(10,16,22,.55)}
 .help-foot{display:flex;gap:var(--s-2);justify-content:flex-end;flex-wrap:wrap;padding:var(--s-3) var(--s-5);border-top:1px solid var(--line2)}
 .help-foot .muted{margin-right:auto;align-self:center;font-size:var(--fs-1)}
 .help-foot a{color:var(--dec)}
-@media (max-width:520px){.help-btn .lbl{display:none}.help-body{padding:var(--s-1) var(--s-4) var(--s-3)}.help-head,.help-foot{padding-left:var(--s-4);padding-right:var(--s-4)}}
+@media (max-width:520px){.help-body{padding:var(--s-1) var(--s-4) var(--s-3)}.help-head,.help-foot{padding-left:var(--s-4);padding-right:var(--s-4)}}
 /* welcome: how do you want to start? */
-dialog.welcome{width:min(580px,calc(100% - 32px))}
-.welcome .lede{margin:var(--s-1) 0 var(--s-3);color:var(--muted);font-size:var(--fs-3)}
-.wl-list{display:grid;gap:var(--s-2);margin:0 0 var(--s-2)}
-.wl-choice{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:var(--s-3) var(--s-4);border:1px solid var(--line);border-radius:var(--r-2);background:var(--surface);cursor:pointer}
-.wl-choice:hover{border-color:var(--dec);background:var(--surface2)}
-.wl-choice b{font-size:var(--fs-3)}
-.wl-choice span{font-size:var(--fs-2);color:var(--muted)}
-.wl-choice.rec{border-color:var(--dec);background:var(--dec-soft)}
-.wl-choice .tag{display:inline-block;margin-left:var(--s-2);padding:0 var(--s-2);border-radius:var(--r-pill);background:var(--dec);color:var(--surface);font-size:var(--fs-1);font-weight:700;vertical-align:2px}
 /* demo video */
 .linkish{border:0;background:transparent;padding:0;color:var(--dec);font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .linkish:hover{color:var(--ink)}
@@ -294,8 +257,6 @@ dialog.demo{width:min(1000px,calc(100% - 32px))}
 .demo-body video{display:block;width:100%;aspect-ratio:16/9;background:#000}
 .demo-cta{margin:var(--s-3) 0 var(--s-1);padding:var(--s-2) var(--s-3);background:var(--dec-soft);border-radius:var(--r-2)}
 /* guided start: one question per screen */
-.starts .wiz-open{background:var(--dec);border-color:var(--dec);color:var(--surface);font-weight:700}
-.starts .wiz-open:hover{color:var(--surface);border-color:var(--dec);filter:brightness(1.08)}
 dialog.wiz{width:min(640px,calc(100% - 32px))}
 .wiz .help-body{min-height:min(360px,55dvh)}
 .wiz-count{font-size:var(--fs-1);color:var(--muted);white-space:nowrap}
@@ -336,29 +297,386 @@ dialog.wiz{width:min(640px,calc(100% - 32px))}
 .wiz-ways li{margin:var(--s-1) 0}
 @media (max-width:520px){.wiz-ctab{grid-template-columns:repeat(3,minmax(0,1fr))}.wiz-ctab .h0{display:none}.wiz-cl{grid-column:1/-1;margin-top:var(--s-2)}}
 @media (max-width:520px){.wiz-trio{grid-template-columns:minmax(0,1fr)}.wiz .help-head h2,.demo .help-head h2{font-size:var(--fs-4)}}
+
+/* Page and navigation */
+[hidden]{display:none!important}
+:root{font-variant-numeric:tabular-nums;accent-color:var(--dec)}
+:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
+::placeholder{color:var(--muted);opacity:1}
+button,a,summary{color:var(--dec);font-weight:600;cursor:pointer;text-underline-offset:.2em}
+button:hover,a:hover,summary:hover{color:var(--hover)}
+button:disabled{color:var(--muted);opacity:.65;cursor:default}
+h1,h2,h3{letter-spacing:-.02em;font-weight:700}
+h1{font-size:clamp(2rem,3.3vw,2.75rem);letter-spacing:-.038em;line-height:1.13}
+h2{font-size:1.34rem}
+h3{font-size:1.09rem}
+p{margin:0;color:var(--text)}
+.mast,.bar,.tools,.brand,.try,.preview>div,#lesson,.jump{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mast,.bar,.wrap,.foot,#lesson,.jump{width:min(94%,1480px);padding:0;margin-inline:auto}
+.mast,.bar,.try,.preview>div,#lesson{justify-content:space-between}
+.mast{padding:22px 0 16px;border-bottom:1px solid var(--line)}
+.brand,.eyebrow{font-size:.8rem;letter-spacing:.1em;color:var(--dec);font-weight:700;text-transform:uppercase}
+.brand span{color:var(--field)}
+.tools{gap:4px}
+.theme{border:1px solid var(--field);border-radius:6px;margin-left:12px}
+.theme button{font-size:var(--fs-1);min-height:36px}
+.theme button[aria-pressed=true]{background:var(--dec);color:var(--surface)}
+.plain,.btn,#curr,.zoom button{font-size:var(--fs-2);min-height:40px;padding:6px 12px;border-radius:6px;font-weight:600;background:var(--surface);border:1px solid var(--field);color:var(--dec)}
+.plain{border-color:transparent;background:transparent}
+.plain:hover:not(:disabled),.btn:hover,.zoom button:hover:not(:disabled){background:var(--dec-soft);color:var(--hover)}
+.btn.primary,.btn[aria-pressed=true]{color:var(--surface);background:var(--dec);border-color:var(--dec)}
+.btn.primary:hover,.btn[aria-pressed=true]:hover{background:var(--hover);border-color:var(--hover)}
+.foot{padding:18px 0 30px;border-top:1px solid var(--line);margin-top:24px;line-height:1.6}
+body:has(#welcome:not([hidden])) :is(.mast,.foot),#welcome{width:min(92%,1160px);margin-inline:auto}
+#welcome{padding:clamp(24px,3vw,46px) 0}
+.intro{font-size:1.14rem;margin:10px 0 30px}
+.start-grid{display:grid;grid-template-columns:1fr 1.28fr;gap:clamp(32px,6vw,86px)}
+.choices{padding-top:16px}
+.choices h2,.sample h2{font-size:1.55rem}
+.choices>div{border-bottom:1px solid var(--line);padding:24px 0}
+.choices p,.sample p{margin:7px 0 16px}
+.choices .plain{margin:14px 0 0 -12px}
+.choices .btn,.sample .btn{font-size:1rem;min-height:44px;padding-inline:18px}
+#resume{margin-top:16px}
+.sample{background:var(--dec-soft);border-radius:10px;padding:clamp(18px,2.3vw,34px)}
+.sample h2{margin-top:5px}
+.try{gap:6px;font-weight:600;margin-top:20px}
+.try output{color:var(--dec);font-size:1.24rem;font-weight:700}
+#chance{display:block;width:100%;height:34px;margin:0;cursor:pointer}
+.preview{margin:8px 0 12px;padding-left:28px;position:relative}
+.preview:before{content:"";position:absolute;top:50%;left:-1px;width:11px;height:11px;background:var(--dec);transform:translateY(-50%)}
+.preview>div{position:relative;padding:8px 13px;background:var(--surface);margin-top:6px;border-radius:5px;gap:4px}
+.preview>div:before,.preview>div:after{content:"";position:absolute;left:-18px;top:50%;width:18px;border-top:2px solid var(--slate)}
+.preview>div:after{border-left:2px solid var(--slate);height:calc(100% + 6px);border-top:0;width:0}
+.preview>div:last-child:after{display:none}
+.preview .winner{background:var(--dec);color:var(--surface);font-weight:600}
+#try-hint{margin-bottom:20px}
+#try-hint b{color:var(--dec)}
+.bar{margin-block:16px}
+.title{display:block;flex:1 1 360px;min-width:0;border:1px solid transparent;border-radius:6px;font-size:clamp(1.5rem,2.3vw,2.1rem);letter-spacing:-.035em;font-weight:700;background:var(--paper);line-height:1.2;resize:none;padding:6px;overflow:hidden}
+.title:focus,.title:hover,.title:placeholder-shown{border-color:var(--field)}
+#lesson{margin-bottom:16px;padding:12px 18px;background:var(--dec-soft);border-radius:8px;font-size:var(--fs-2)}
+#lesson>div:first-child{flex:1 1 450px}
+#lesson b{color:var(--dec);margin-right:8px}
+#dismiss{font-size:1.25rem}
+.jump{display:none}
+.wrap{gap:20px}
+.panel{border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.treebox{padding-top:16px}
+.treebox h2,.guidance{margin-inline:18px}
+.guidance{font-size:var(--fs-1);margin-top:5px}
+.zoom{padding:10px 16px}
+.zoom button{min-width:36px;min-height:34px;padding:4px 8px;font-size:var(--fs-1)}
+.canvas{padding-inline:10px}
+.tree-inner{padding-top:36px}
+.band.b1,.band.b2,.band.b3{background:var(--surface2)}
+.band.b2{background:var(--dec-soft)}
+.band.b0{display:none}
+.band.b3 span{left:6px}
+.stem{width:16px;border-color:var(--slate)}
+.junction{background:var(--slate)}
+.junction .jx{width:24px;height:24px;margin:-12px 0 0 -12px}
+.card{width:max(275px,16.75rem);min-width:0;padding:10px 12px;gap:6px}
+.card.out{border-left:3px solid var(--slate)}
+.card .nm{width:100%;max-width:100%;min-width:0;padding:0 24px 0 0;text-overflow:ellipsis;height:30px}
+.card .fields{align-items:stretch}
+.card .fields label{grid-template-columns:minmax(0,1fr) auto;font-weight:600;gap:3px 6px}
+.fields textarea{background:var(--surface);font-size:var(--fs-1);min-width:0;font-weight:400;height:34px;color:var(--ink);padding:5px 6px;text-overflow:ellipsis}
+.fields .eq{font-size:var(--fs-1);color:var(--dec)}
+.acts{top:8px;right:4px;opacity:1}
+.acts button{height:32px;width:32px;padding:0;border:none;color:var(--muted);background:transparent}
+.acts button:hover{background:var(--bad-soft)}
+.split{color:var(--dec);border:none;min-height:28px;padding:0;font-size:var(--fs-1)}
+.split:hover{text-decoration:underline}
+.evrow{display:flex;align-items:baseline;justify-content:space-between;gap:6px;color:var(--dec);font-size:var(--fs-1);font-weight:600}
+.evrow b{font-size:1rem}
+.card.best .evrow{color:var(--good)}
+.card.best .evrow span{font-size:0}
+.card.best .evrow span:after{content:"Highest EV";font-size:var(--fs-2)}
+.expanded{font-size:var(--fs-1);word-break:break-word}
+.expanded:empty{display:none}
+.total{min-width:106px;justify-content:flex-end;padding-right:2px}
+.total:before{border-left:7px solid var(--slate);border-block-width:5px}
+.addopt{color:var(--dec);min-height:38px}
+.side{padding:16px 18px;border-color:transparent}
+.side-head{align-items:center}
+.side-hide{color:var(--dec);min-height:34px}
+.side h2,.nums h2{font-size:1.34rem}
+.lead-line{font-size:1.12rem}
+.lead-line mark{background:transparent;padding:0;color:var(--good)}
+.lead-line .sub{font-size:var(--fs-2)}
+#v-bars{margin:16px 0 8px}
+.estat{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:10px;align-items:baseline;font-size:var(--fs-2)}
+.estat:has(>:nth-child(3)){grid-template-columns:minmax(0,1fr) max-content 50px}
+.estat>:last-child{text-align:right}
+.estat.headings,.axis{font-size:var(--fs-1);color:var(--muted)}
+.estimate{margin-top:8px;--series:var(--slate)}
+.estimate.top{--series:var(--dec);color:var(--dec);font-weight:700}
+.scale{position:relative;height:18px;background:linear-gradient(var(--line),var(--line)) center / 100% 1px no-repeat}
+.scale>*{position:absolute;top:50%;background:var(--series);transform:translateY(-50%)}
+.scale span{height:4px}
+.scale i{height:16px;width:1px;background:var(--ink)}
+.scale b{height:13px;width:13px;border-radius:50%;transform:translate(-50%,-50%);border:1px solid var(--surface)}
+.axis{display:flex;position:relative;justify-content:space-between;margin-bottom:8px}
+.axis span:nth-child(2):not(:last-child),.axis span:only-child{position:absolute;transform:translateX(-50%);left:50%}
+.axis:has(span:only-child){height:1.5em}
+.hist{position:relative;display:flex;align-items:flex-end;gap:1px;height:100px;border-bottom:1px solid var(--field)}
+.hist i{flex:1}
+.hist b{position:absolute;height:100%;border-left:2px solid var(--ink)}
+.flip{background:var(--surface);padding:14px;font-size:var(--fs-2)}
+.flip li{margin:12px 0 0}
+.flip h3{margin:0 0 6px}
+.flip .big{font-size:1.04rem;color:var(--ref)}
+.tag{color:var(--dec);font-size:.8rem;border-radius:4px}
+.flip .linkish{font-weight:600;text-align:left;display:inline}
+.deep select,.deep input:not([type=checkbox]){background:var(--surface);min-height:36px}
+#dg-on,.wiz input:is([type=radio],[type=checkbox]){width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+summary{padding-block:6px}
+#dg-cost{width:100%}
+.kp div,#v-note{background:var(--surface)}
+.toast{max-width:94%;width:max-content}
+.help-body{overflow-wrap:anywhere}
+.help-head .x,.wiz-del,.nt .x{min-width:38px;min-height:38px}
+.wiz-seg label,.wiz-check{min-height:40px}
+.wiz-seg label{border-radius:6px;border-color:var(--field)}
+.nt td.nmc input{border-color:var(--field)}
+.nt td.nmc input[data-f=desc]{padding-top:4px;margin-top:4px}
+.nt td input,.nt td.evc select{min-height:36px}
+.nt td.evc select{width:98px}
+.nt th{vertical-align:bottom}
+@media(min-width:1001px){
+ .side{position:static}
+ .side.mini{position:sticky}
+ .bar .tools{margin-left:auto}
+}
+@media(max-width:1510px){
+ .nt:not([hidden]),.nt tbody{display:block}
+ .nt thead{display:none}
+ .nt tr[id]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 40px;align-items:end;border-top:1px solid var(--line);padding-block:8px}
+ .nt tr[id] td{display:block;min-width:0;width:auto}
+ .nt tr[id] td:before{content:attr(data-label);font-size:var(--fs-1);color:var(--muted);display:block;margin-bottom:4px}
+ .nt tr[id] td.nmc{grid-column:1/-1}
+ .nt .spark svg{width:100%}
+ .nt tr[id] td.evc select,.nt tr[id] td input{width:100%;min-width:0}
+}
+@media(max-width:1000px){
+ .jump{display:flex;position:sticky;top:0;justify-content:space-around;z-index:6;background:var(--paper);border-block:1px solid var(--line);margin:8px auto 12px}
+ .jump a{padding:10px 2px;font-size:var(--fs-2)}
+ html{scroll-padding-top:56px}
+ .mast,.bar{gap:8px}
+ .bar .tools{margin-left:auto}
+ .treebox{order:1}.side{order:2}#numbers{order:3}
+ .wrap{gap:14px}
+ .bar{margin-block:8px}
+ .start-grid{gap:28px}
+}
+@media(max-width:760px){
+ .mast{padding-block:14px 6px}
+ .mast .tools{width:100%;justify-content:space-between}
+ .theme .lbl{display:none}
+ .theme{margin-left:0}
+ .theme button{min-width:32px;min-height:36px;justify-content:center}
+ .mast .plain,.bar .plain{font-size:.86rem;padding-inline:4px}
+ .brand{letter-spacing:.06em;font-size:.73rem;gap:8px}
+ .brand svg{width:24px}
+ .start-grid{grid-template-columns:1fr;gap:12px}
+ .choices{padding:0}
+ .choices>div{padding:14px 0}
+ .choices .plain{margin-top:4px}
+ .intro{margin:8px 0 22px}
+ .choices h2,.sample h2{font-size:1.28rem}
+ .choices p,.sample p{margin:5px 0 10px}
+ .title{flex:1 1 100%;order:3}
+ #lesson{padding:12px}
+ #lesson>div:first-child{flex:auto}
+ .jump{gap:4px}
+ .jump a{font-size:.875rem}
+ .zoom,.bands,.root,.stem,.lead{display:none}
+ .treebox{padding:12px 0}
+ .canvas{padding:0 10px;cursor:default;overflow:visible}
+ .tree-inner{zoom:1;display:block;padding:0}
+ .node,.kid,.kids{display:block;min-width:0}
+ .kid{padding:8px 0}
+ .kid:before,.kid:after{display:none}
+ .node>.kids .node>.kids{margin-left:6px;padding-left:12px;border-left:2px solid var(--slate)}
+ .node>.kids .node>.kids>.kid:before{display:block;left:-12px;width:12px;top:36px}
+ .card{width:100%!important;padding:9px 10px}
+ .card .nm{padding-right:36px;min-height:38px}
+ .acts button,.addopt,.split{min-height:40px}
+ .acts button{width:40px}
+ .junction{width:100%!important;display:flex;align-items:center;justify-content:space-between;background:none;height:42px;padding-left:8px}
+ .junction:before{content:'Outcomes';font-size:var(--fs-2);font-weight:600}
+ .junction .jx{position:static;width:auto;height:38px;border:0;border-radius:6px;color:var(--ref);margin:0;background:transparent;display:flex;gap:6px;transform:none;padding:4px 10px;font-size:var(--fs-1)}
+ .jx:after{content:"Clear all"}
+ .jx:before{display:none}
+ .jx.armed:after{content:"Tap again to clear"}
+ .total{padding:5px 10px 0;justify-content:space-between}
+ .total:before{content:"Path total";color:var(--muted);border:none;font-weight:500;font-size:.875rem}
+ .fields textarea,.deep input,.deep select,.nt td input,.nt td.evc select,.nt td.nmc input[data-f=desc]{font-size:1rem;min-height:42px}
+ .nt tr[id]{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+ .nt tr[id] td.spark{grid-column:1/3;grid-row:3}
+ .nt .spark svg{width:90px}
+ .nt tr[id] td.evc{grid-row:4}
+ .nt tr[id] td.evc:nth-child(7){grid-column:2/-1}
+ .nt tr[id] td:last-child{grid-column:3;grid-row:3;justify-self:end}
+ .nt tr[id] td{padding-inline:2px}
+ .ntwrap{overflow:visible}
+ .nums,.side{padding:12px}
+ .guidance,.treebox h2{margin-inline:12px}
+ .help-head,.help-foot{padding:10px 12px;gap:6px}
+ .help-head{flex-wrap:wrap}
+ .help-head h2{font-size:1.1rem}
+ .wiz-count{order:5;flex-basis:100%}
+ .help-foot .muted{display:none}
+ .wiz-err:not(:empty){order:-1;flex-basis:100%;text-align:left}
+ .wiz-ctab{gap:6px}
+ .wiz-ctab input{padding:6px}
+ .side .estat{font-size:.875rem;gap:5px}
+ .flip{padding:10px}
+ .preview>div{padding:8px}
+}
+@media(max-width:430px){
+ .mast .tools{gap:2px}
+ .mast .plain{font-size:.8rem;padding:2px}
+ .theme button{min-width:27px;padding:4px}
+ .sample{padding:14px}
+ .start-grid{min-width:0}
+ .bar{gap:2px}
+ .bar .tools{gap:0}
+ .preview{padding-left:22px}
+ .preview>div{font-size:.9rem}
+ .try{font-size:.9rem}
+}
+
+.sample-key{color:var(--muted);font-size:var(--fs-1);margin-top:4px}
+.to-example{display:none}
+.fields textarea{resize:none;overflow:hidden;font-family:inherit;line-height:1.35;display:block;cursor:text;user-select:text;-webkit-user-select:text}
+.card .fields label{grid-template-columns:minmax(0,1fr)}
+.card .fields .fl{grid-row:1;grid-column:1}
+.fields textarea{grid-row:2;grid-column:1}
+.fields .eq{grid-area:1/2;justify-self:end;white-space:normal}
+.card .fields label{grid-template-columns:1fr auto}
+.fields textarea{grid-column:1/-1}
+#running{color:var(--good);font-weight:600;max-width:100%;overflow-wrap:anywhere}
+#running.bad-text{color:var(--ref)}
+.jump{display:flex;position:sticky;top:0;background:var(--paper);border-block:1px solid var(--line);z-index:5;gap:18px;margin-block:0 12px;padding:8px 0;font-size:.925rem}
+.jump a{padding:2px 0}
+#running{margin-left:auto}
+html{scroll-padding-top:56px}
+@media(min-width:761px){
+ .card{padding:6px 10px;gap:3px}
+ .fields textarea{padding:4px 6px;min-height:30px}
+ .card .fields label{gap:2px}
+ .card .nm{height:26px}
+ .acts{top:3px}
+ .kid{padding-block:6px}
+ .canvas{padding-bottom:10px}
+ .treebox{position:relative}
+ .treebox h2{padding-block:4px;margin-bottom:8px}
+ .treebox .zoom{position:absolute;right:0;top:6px}
+ .treebox .zhint{display:none}
+ .guidance{margin-bottom:8px}
+ .card.opt:has(.split){display:grid;grid-template-columns:1fr auto;align-items:center}
+ .card.opt :is(.nm,.fields,.err,.expanded){grid-column:1/-1}
+ .card.opt .evrow{display:block}
+ .evrow span{display:block;font-size:.8rem}
+ .evrow b{font-size:.96rem}
+ .card.best .evrow span:after{font-size:.8rem}
+ .card.opt .split{align-self:center}
+}
+@media(max-width:760px){
+ .to-example{display:block;width:fit-content;margin:-8px 0 20px}
+ .jump{gap:4px;padding-block:4px;justify-content:space-between}
+ .jump a{padding:6px}
+ #running{margin:0;flex-basis:100%;font-size:.9rem;text-align:center;padding-bottom:4px}
+ html{scroll-padding-top:84px}
+ .nt tr:not([id]),.nt .msg{display:block}
+ .nt td.evc select{min-width:0}
+ .nt tr[id] td.evc:nth-child(6){grid-column:1/2}
+ .nt tr[id] td.evc select{padding:3px;font-size:.92rem}
+ .fields textarea{font-size:1rem}
+ .card .fields label{gap:4px}
+ .card .nm{height:40px}
+ .tree-inner .kids .kids .kids .kids{padding-left:4px;margin-left:2px}
+ .node>.kids .node>.kids .node>.kids>.kid:before{display:none}
+ .tree-inner .kids .kids .kids .kids .kids{border:0;margin-left:0;padding-left:0}
+}
+.nt textarea{display:block;width:100%;margin-top:4px;padding:5px 8px;resize:none;overflow:hidden;border:1px solid var(--field);border-radius:4px;background:var(--surface);font-size:var(--fs-1);color:var(--muted)}
+#running{max-height:4.5em;overflow:auto}
+@media(max-width:760px){.nt textarea{font-size:1rem;min-height:42px}.side-mini .mini-txt{white-space:normal}}
+@media(min-width:1001px) and (max-width:1210px){.treebox .zhint{display:none}.treebox:has(.canvas) .guidance::after{content:" Drag to see more or use Fit."}}
+#ranges{font-size:var(--fs-1);margin-top:4px}
+#ranges p{margin-block:6px}
+.jump a{min-height:32px;display:inline-flex;align-items:center}
+@media(max-width:375px){.jump{gap:0}.jump a{padding:3px 1px}.theme button{padding:3px}.nt tr[id] td.evc select{font-size:.875rem}}
 </style></head>
 <body>
+<header class="mast">
+  <div class="brand"><svg aria-hidden="true" width="31" height="27" viewBox="0 0 31 27" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 13h8V5h9M15 13v9h9"/><rect x="1" y="10" width="6" height="6" fill="currentColor"/><circle cx="26" cy="5" r="4"/><circle cx="26" cy="22" r="4"/></svg>People analytics <span>/</span> Decision analysis</div>
+  <div class="tools">
+    <button class="plain" data-demo="open" aria-haspopup="dialog">▷ Watch the 4-minute demo</button>
+    <button class="plain" data-help="open" aria-haspopup="dialog">How it works</button>  <div class="theme" role="group" aria-label="Colour theme"><button data-theme-set="light" title="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="lbl">Light</span></button><button data-theme-set="dark" title="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lbl">Dark</span></button><button data-theme-set="auto" title="Follow your device setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="lbl">Auto</span></button></div>
+  </div>
+</header>
+<main id="welcome" hidden>
+  <h1>Foldback</h1>
+  <p class="intro">Which option has the highest expected value? Build a decision tree and find out what would change your mind.</p>
+  <a class="to-example" href="#sample">Try the example with Sam ↓</a>
+  <div class="start-grid">
+    <section class="choices">
+      <h2>Build your own tree</h2>
+      <button id="resume" class="btn" hidden>← Return to my tree</button>
+      <div><h3>Answer one question at a time</h3><p>Describe your options, what could happen and what each outcome costs. Foldback builds the tree as you go.</p>
+      <button class="btn primary" data-wiz="open" aria-haspopup="dialog">Build it with me &nbsp; →</button></div>
+      <div><h3>Draw the tree yourself</h3><p>Type directly into the branches. Use a single value, a range or a formula.</p>
+      <button class="btn" data-start="blank">New blank tree</button></div>
+      <button class="plain" data-import>↑ &nbsp; Import a saved tree (.json)</button>
+    </section>
+    <section class="sample" id="sample">
+      <div class="eyebrow">Worked example</div>
+      <h2>Should we replace Sam?</h2>
+      <p>Sam’s performance gap costs the team $16,000 a year. Would six months of coaching pay off?</p>
+      <div class="try"><label for="chance">Chance that coaching works</label><output id="chanceOut" for="chance">30%</output></div>
+      <input type="range" min="6" max="94" value="30" id="chance" aria-describedby="try-hint">
+      <div class="sample-key">Expected value over three years</div>
+      <div class="preview" aria-label="Expected values at the selected probability">
+        <div>Keep and hope <b>−$48,000</b></div>
+        <div id="coach">Coach for six months <b>−$34,000</b></div>
+        <div id="exit">Exit now <b>−$30,000</b></div>
+      </div>
+      <p id="try-hint" aria-live="polite"></p>
+      <button class="btn" data-start="sam" id="open-sam">Explore the example &nbsp; →</button>
+    </section>
+  </div>
+</main>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+<div id="workspace">
 <div class="bar">
-  <svg class="logo" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="11" width="8" height="8" fill="var(--dec-soft)" stroke="var(--dec)" stroke-width="2"/><path d="M10 15 L15 6 L20 6 M10 15 L15 24 L20 24" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="23" cy="6" r="3.2" fill="var(--chance-soft)" stroke="var(--chance)" stroke-width="1.6"/><path d="M21 21 L27 24 L21 27Z" fill="var(--ink)"/></svg>
+  <button class="plain" id="home">‹ Foldback</button>
   <textarea class="title" id="title" rows="1" aria-label="Decision" placeholder="What are you deciding?"></textarea>
-  <div class="starts"><button class="wiz-open" data-wiz="open" aria-haspopup="dialog">Build it with me</button><button data-start="sam">Load the example</button><button data-start="blank">New blank tree</button></div>
-  <button class="help-btn" data-help="open" aria-haspopup="dialog"><span class="q" aria-hidden="true">?</span><span class="lbl">How it works</span></button>
-  <select id="curr" aria-label="Currency"><option>$</option><option>€</option><option>£</option><option value="CHF ">CHF</option><option value="">none</option></select>
-  <div class="theme" role="group" aria-label="Colour theme"><button data-theme-set="light" title="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="lbl">Light</span></button><button data-theme-set="dark" title="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lbl">Dark</span></button><button data-theme-set="auto" title="Follow your device setting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span class="lbl">Auto</span></button></div>
+  <div class="tools"><button class="plain" id="undo-edit" disabled>Undo</button><button class="plain" data-import>Import</button><button class="plain" id="export" title="Save a copy of this tree on your device">Export JSON</button><select id="curr" aria-label="Currency"><option>$</option><option>€</option><option>£</option><option value="CHF ">CHF</option><option value="">none</option></select>
 </div>
-<p class="hint">New here? <button class="linkish" data-demo="open" aria-haspopup="dialog">▶ Watch the 4-minute demo</button>. Type straight onto the tree: <code>30%</code>, <code>-16k</code>, a range like <code>-37k to -25k</code>, or a name from Shared numbers. Costs are negative and gains positive, everywhere.</p>
+</div>
+<nav class="jump" aria-label="Workspace"><a href="#treebox">Tree</a><a href="#numbers">Shared numbers</a><a href="#side">Results</a><span id="running"></span></nav>
+<section id="lesson" hidden>
+  <div><b>Worked example</b> <span id="lesson-body"></span></div>
+  <div class="tools"><button class="btn" aria-label="Set success chance to 30%" data-try="30">30%</button><button class="btn" aria-label="Set success chance to 45%" data-try="45">45%</button><button class="plain" id="dismiss" aria-label="Close example tips">×</button></div>
+</section>
 <div class="wrap">
   <main>
-    <div class="panel treebox">
+    <section class="panel treebox" id="treebox" tabindex="-1">
+      <h2>Decision tree</h2>
+      <p class="guidance">Enter costs as negatives and gains as positives. Try <b>30%</b>, <b>−16k</b>, <b>−37k to −25k</b> or a shared number. Leave one chance blank for the remainder.</p>
       <div class="zoom" role="group" aria-label="Tree zoom"><span class="zhint">Drag to move around · Ctrl + scroll to zoom</span><button data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button><span class="zpct num" id="zpct" aria-live="polite">100%</span><button data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button><button data-zoom="fit" title="Fit the whole tree in view">Fit</button><button data-zoom="reset" title="Back to 100%">Reset</button></div>
-      <div class="canvas" id="canvas"></div>
-    </div>
-    <div class="panel nums" id="numbers"></div>
+      <div class="canvas" id="canvas" role="region" aria-label="Editable decision tree" tabindex="0"></div>
+    </section>
+    <div class="panel nums" id="numbers" tabindex="-1"></div>
   </main>
-  <aside class="panel side" id="side" aria-label="Results"></aside>
+  <aside class="panel side" id="side" tabindex="-1" aria-label="Results"></aside>
+</div>
 </div>
 <p class="sr-only" id="sr-live" aria-live="polite" aria-atomic="true"></p>
-<p class="foot">Based on Andrew Marritt, <a href="https://andrewmarritt.substack.com/p/should-you-replace-sam" target="_blank" rel="noopener">“Should you replace Sam?”</a>. Everything runs in this browser, and your tree is kept only while this tab is open.</p>
+<p class="foot">Based on Andrew Marritt, <a href="https://andrewmarritt.substack.com/p/should-you-replace-sam" target="_blank" rel="noopener">“Should you replace Sam?”</a>. Your tree stays in this tab. Export a copy to keep it after closing the tab. Exported files include all your inputs.</p>
 <div class="toast" id="toast" role="status"></div>
 <dialog class="help" id="help" aria-labelledby="help-title">
   <div class="help-head"><h2 id="help-title">How Foldback works</h2><button class="x" data-help="close" aria-label="Close">✕</button></div>
@@ -374,7 +692,7 @@ dialog.wiz{width:min(640px,calc(100% - 32px))}
       <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="var(--chance-soft)" stroke="var(--chance)" stroke-width="2"/></svg>Chance: outcomes you don't control, each with a probability</span>
       <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14Z" fill="var(--ink)"/></svg>Result: the total at the end of each path</span>
     </div>
-    <p>An option's <b>certain value</b> is what choosing it costs (−) or earns (+) for sure. An outcome's <b>value if it happens</b> is added only on that path. Costs are negative everywhere, so every formula is a plain sum. The app then <i>folds the tree back</i> from the right: each chance circle is worth the probability-weighted average of what follows it, and the option worth most is marked <mark>yellow</mark>.</p>
+    <p>An option's <b>certain value</b> is what choosing it costs (−) or earns (+) for sure. An outcome's <b>value if it happens</b> is added only on that path. Costs are negative everywhere, so every formula is a plain sum. The app then <i>folds the tree back</i> from the right: each chance circle is worth the probability-weighted average of what follows it, and the option worth most is marked <mark>Highest EV</mark>.</p>
 
     <h3>Worked example: should we replace Sam?</h3>
     <div class="sam-case">
@@ -385,7 +703,7 @@ dialog.wiz{width:min(640px,calc(100% - 32px))}
         <li><b>Exit now.</b> Pay the exit cost straight away: <span class="num"><b>−$30,000</b></span>.</li>
       </ul>
     </div>
-    <p>Load the example and follow along in the panel on the right:</p>
+    <p>Explore the example and follow the results as you change the inputs.</p>
     <ol>
       <li><b>Where it stands.</b> <i>Exit now</i> leads by <span class="num">$4,000</span> on the likely values. Because the key numbers are ranges, the app also plays out 10,000 plausible worlds. Exit comes out best in only about six worlds in ten, so this is far from settled. The chart below it shows every option's likely value and how often each comes out best.</li>
       <li><b>What would change your mind.</b> If the chance coaching works rises above <span class="num"><b>43.3%</b></span> (now 30%), coaching wins. That value sits inside the range the team gave, so this is the number the discussion should be about. Likewise, if Sam's gap is less than about <span class="num">$10k</span> a year (now <span class="num">$16k</span>), keeping Sam wins.</li>
@@ -397,10 +715,10 @@ dialog.wiz{width:min(640px,calc(100% - 32px))}
 
     <h3>Building your own</h3>
     <ul>
-      <li>New to decision trees? Click <b>Build it with me</b>. It asks one question at a time (your options, what could happen, how likely, what each costs or brings) and builds the tree for you. You can change anything on the tree afterwards.</li>
+      <li>Select <b>‹ Foldback</b> for the start screen. New to decision trees? Click <b>Build it with me</b>. It asks one question at a time (your options, what could happen, how likely, what each costs or brings) and builds the tree for you. You can change anything on the tree afterwards.</li>
       <li>Click <b>New blank tree</b>, type the decision as the title, and name your options. Press <b>Enter</b> in a name to add the next one.</li>
       <li>Measure every option against the same baseline, such as an average performer in the seat. If every option comes out negative, the best one is the smallest loss.</li>
-      <li>Click <b>+ what could happen?</b> on an option to split it into chance outcomes, and <b>+ Add an outcome</b> below them for more. Hover over the round chance circle and click its <b>✕</b> to remove the whole group at once (on a touch screen, tap it twice). Any outcome can split again. Leave one outcome's chance empty and it takes the rest (1 minus the others).</li>
+      <li>Click <b>+ Add outcomes</b> on an option to split it into chance outcomes, and <b>+ Add an outcome</b> below them for more. Hover over the round chance circle and click its <b>✕</b> to remove the whole group at once (on a touch screen, tap it twice). Any outcome can split again. Leave one outcome's chance empty and it takes the rest (1 minus the others).</li>
       <li>If an option ends in a hire, the hire is a chance too: will they stay, will they perform? Give it its own outcomes.</li>
       <li>Put anything you use in more than one place, or want to argue about, in <b>Shared numbers</b>, and type its name in the tree. Fill Low and High to make it a range. Give it a plain description, such as “Sam's yearly gap vs an average performer”: the results use it instead of the name.</li>
       <li>Tag each shared number as data, expert judgement or a guess. Tags are a record only and never change a number.</li>
@@ -420,6 +738,10 @@ dialog.wiz{width:min(640px,calc(100% - 32px))}
       </tbody>
     </table>
 
+    <h3>Reading the results</h3>
+    <p>Expected value (EV) is the average across possible paths at your likely inputs. “Best in” counts how often an option has the highest EV when the estimates vary. Tied options share the credit. These percentages describe model scenarios. They cannot tell you what will happen to one person.</p>
+    <p>Foldback samples 10,000 sets of estimates independently. Low and High are limits. Likely sets the median of a scaled beta distribution. Invalid probability totals pause the result at the likely inputs. Simulated cases with invalid chances are excluded and counted.</p>
+    <p>Switch points are approximate. Foldback varies one input at a time and shows the nearest change in each direction it finds. A narrow change or a more distant one can fall outside this search.</p>
     <h3>Keep in mind</h3>
     <ul>
       <li>A confident, narrow, invented range gives a confident, narrow, invented answer. Build the tree <i>with</i> the decision-maker, using their numbers.</li>
@@ -429,26 +751,13 @@ dialog.wiz{width:min(640px,calc(100% - 32px))}
       <li>The tree prices only what's in it. Fairness, legal exposure and the effect on people and teams count only if you add them.</li>
     </ul>
   </div>
-  <div class="help-foot"><span class="muted">Everything runs in this browser and nothing is sent anywhere. Your tree is kept only while this tab is open. Based on Andrew Marritt, <a href="https://andrewmarritt.substack.com/p/should-you-replace-sam" target="_blank" rel="noopener">“Should you replace Sam?”</a></span><button class="btn" data-help="close">Close</button><button class="btn primary" data-start="sam" data-help="close">Load the example</button></div>
+  <div class="help-foot"><span class="muted">Calculations run in this browser. Export a file to keep your tree. Based on Andrew Marritt, <a href="https://andrewmarritt.substack.com/p/should-you-replace-sam" target="_blank" rel="noopener">“Should you replace Sam?”</a></span><button class="btn" data-help="close">Close</button><button class="btn primary" data-start="sam" data-help="close">Load the example</button></div>
 </dialog>
 <dialog class="help wiz" id="wiz" aria-labelledby="wiz-title">
   <div class="help-head"><h2 id="wiz-title">Build it with me</h2><button class="wiz-head-btn" data-wiz="restart" hidden>Start over</button><span class="wiz-count" id="wiz-count"></span><button class="x" data-wiz="close" aria-label="Close">✕</button></div>
   <div class="wiz-prog" aria-hidden="true"><span id="wiz-prog"></span></div>
   <div class="help-body wiz-body" id="wiz-body"></div>
   <div class="help-foot wiz-foot"><button class="btn" data-wiz="back">Back</button><span class="wiz-err" id="wiz-err" role="alert"></span><button class="btn primary" data-wiz="next">Next</button></div>
-</dialog>
-<dialog class="help welcome" id="welcome" aria-labelledby="welcome-title">
-  <div class="help-head"><h2 id="welcome-title">Welcome to Foldback</h2><button class="x" data-welcome="close" aria-label="Close">✕</button></div>
-  <div class="help-body">
-    <p class="lede">Decision trees for people decisions: lay out your options, what could happen and what it costs, and see which option leads and the one number that would change your mind.</p>
-    <div class="wl-list">
-      <button class="wl-choice rec" data-welcome="build" autofocus><b>Build it with me <span class="tag">Recommended</span></b><span>Answer a few questions about your own decision, one at a time. The tree is built for you.</span></button>
-      <button class="wl-choice" data-welcome="example"><b>Explore an example</b><span>“Should we replace Sam?”, fully worked: change any number and watch the answer move.</span></button>
-      <button class="wl-choice" data-welcome="demo"><b>▶ Watch the 4-minute demo</b><span>The tool in brief, then “Build it with me” on a real case.</span></button>
-      <button class="wl-choice" data-welcome="blank"><b>Start from a blank tree</b><span>For people who already know decision trees.</span></button>
-    </div>
-  </div>
-  <div class="help-foot"><span class="muted">Everything stays in this browser. Your tree is kept only while this tab is open.</span><button class="linkish" data-welcome="help">How it works</button></div>
 </dialog>
 <dialog class="help demo" id="demo" aria-labelledby="demo-title">
   <div class="help-head"><h2 id="demo-title">Foldback in 4 minutes</h2><button class="x" data-demo="close" aria-label="Close">✕</button></div>
@@ -502,13 +811,13 @@ const E = (() => {
     round: Math.round, floor: Math.floor, ceil: Math.ceil, if: (c, a, b) => (c ? a : b), clamp: (x, lo, hi) => Math.min(hi, Math.max(lo, x)),
     zbar, normcdf, norminv
   };
-  const RESERVED = new Set(Object.keys(FUNCS).concat(['rest', 'true', 'false']));
+  const RESERVED = new Set(Object.keys(FUNCS).concat(['rest', 'true', 'false', ...Object.getOwnPropertyNames(Object.prototype)]));
   function tokenize(s) {
-    const t = []; let i = 0; s = String(s);
+    const t = []; let i = 0; s = String(s).replace(/−/g, '-').replace(/^(\s*[+-]?\d{1,3})((?:,\d{3})+)(\.\d+)?([kKmM%]?\s*)$/, (_, head, groups, fract = '', suffix) => head + groups.replaceAll(',', '') + fract + suffix);
     while (i < s.length) {
       const ch = s[i];
       if (/\s/.test(ch)) { i++; continue; }
-      if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9._]/.test(s[j])) j++; if (s[j] === 'e' || s[j] === 'E') { let k = j + 1; if (s[k] === '+' || s[k] === '-') k++; if (/[0-9]/.test(s[k] || '')) { j = k; while (j < s.length && /[0-9]/.test(s[j])) j++; } } let num = parseFloat(s.slice(i, j).replace(/_/g, '')); if (!Number.isFinite(num)) throw new Error('Bad number near "' + s.slice(i, j) + '"'); if (s[j] === '%') { num /= 100; j++; } else if (/[kKmM]/.test(s[j] || '')) { if (!/[A-Za-z0-9_]/.test(s[j + 1] || '')) { num *= /[kK]/.test(s[j]) ? 1000 : 1e6; j++; } } t.push({ k: 'n', v: num }); i = j; continue; }
+      if (/[0-9.]/.test(ch)) { let j = i; while (j < s.length && /[0-9._]/.test(s[j])) j++; if (s[j] === 'e' || s[j] === 'E') { let k = j + 1; if (s[k] === '+' || s[k] === '-') k++; if (/[0-9]/.test(s[k] || '')) { j = k; while (j < s.length && /[0-9]/.test(s[j])) j++; } } let num = Number(s.slice(i, j).replace(/_/g, '')); if (!Number.isFinite(num)) throw new Error('Bad number near "' + s.slice(i, j) + '"'); if (s[j] === '%') { num /= 100; j++; } else if (/[kKmM]/.test(s[j] || '')) { if (!/[A-Za-z0-9_]/.test(s[j + 1] || '')) { num *= /[kK]/.test(s[j]) ? 1000 : 1e6; j++; } } t.push({ k: 'n', v: num }); i = j; continue; }
       if (/[A-Za-z_]/.test(ch)) { let j = i; while (j < s.length && /[A-Za-z0-9_]/.test(s[j])) j++; t.push({ k: 'id', v: s.slice(i, j) }); i = j; continue; }
       const two = s.slice(i, i + 2);
       if (['<=', '>=', '==', '!=', '&&', '||'].includes(two)) { t.push({ k: 'op', v: two }); i += 2; continue; }
@@ -527,7 +836,7 @@ const E = (() => {
       if (x.k === 'op' && x.v === '(') { p++; const e = expr(); eat(')'); return '(' + e + ')'; }
       if (x.k === 'id') {
         p++;
-        if (peek() && peek().v === '(') { if (!FUNCS[x.v]) throw new Error('Unknown function "' + x.v + '"'); p++; const args = []; if (peek() && peek().v !== ')') { args.push(expr()); while (peek() && peek().v === ',') { p++; args.push(expr()); } } eat(')'); return 'F.' + x.v + '(' + args.join(',') + ')'; }
+        if (peek() && peek().v === '(') { if (!Object.hasOwn(FUNCS, x.v)) throw new Error('Unknown function "' + x.v + '"'); p++; const args = []; if (peek() && peek().v !== ')') { args.push(expr()); while (peek() && peek().v === ',') { p++; args.push(expr()); } } eat(')'); return 'F.' + x.v + '(' + args.join(',') + ')'; }
         if (x.v === 'true') return '1'; if (x.v === 'false') return '0';
         if (known && !known.has(x.v)) throw new Error('Unknown name "' + x.v + '"');
         deps.add(x.v); return 'v.' + x.v;
@@ -549,7 +858,7 @@ const E = (() => {
   // ---------- model compile ----------
   // model = {inputs:[{name,kind:'fixed'|'range'|'calc',isProb,value,low,median,high,expr}], options:[{id,name,value,branches:[...]}]}
   function compileModel(model) {
-    const errors = []; const names = new Set(); const byName = {};
+    const errors = []; const names = new Set(); const byName = Object.create(null);
     for (const inp of model.inputs) {
       const nm = (inp.name || '').trim();
       if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(nm)) { errors.push({ where: 'input:' + inp.id, msg: 'Names need letters, digits or _, no spaces, and must start with a letter.' }); continue; }
@@ -562,6 +871,7 @@ const E = (() => {
     for (const inp of model.inputs) {
       const nm = (inp.name || '').trim(); if (byName[nm] !== inp) continue;
       if (inp.kind === 'calc') {
+        if (!inp.expr.trim()) errors.push({ where: 'input:' + inp.id, msg: 'Enter a value or formula in Likely.' });
         try { const c = compileExpr(inp.expr, seen); C.calcs.push({ inp, name: nm, fn: c.fn }); }
         catch (e) { errors.push({ where: 'input:' + inp.id, msg: e.message.replace(/Unknown name/, 'Unknown (or later-defined) name') }); }
       } else if (inp.kind === 'range') {
@@ -594,9 +904,9 @@ const E = (() => {
     let s = 0, restNode = null; const ps = [];
     for (const c of n.children) { if (c.rest) { restNode = c; ps.push(null); } else { const p = c.prob(v); if (p < -1e-9 || p > 1 + 1e-9 || !Number.isFinite(p)) flags.bad = true; ps.push(p); s += p; } }
     if (s > 1 + 1e-9) flags.bad = true;
-    if (!restNode && Math.abs(s - 1) > 1e-6) flags.notOne = true;
+    if (!restNode && Math.abs(s - 1) > 1e-9) flags.notOne = true;
     if ((flags.bad || flags.notOne) && flags.where == null) flags.where = n.label || n.name || '';
-    let ev = 0; n.children.forEach((c, i) => { const p = ps[i] == null ? Math.max(0, 1 - s) : ps[i]; if (p !== 0) ev += p * evNode(c, v, flags); });
+    let ev = 0; n.children.forEach((c, i) => { const p = ps[i] == null ? Math.max(0, 1 - s) : ps[i]; ev += p * evNode(c, v, flags); });
     return val + ev;
   }
   // tree with point-estimate numbers for drawing: returns nested {ev, prob, cum, ...}
@@ -633,30 +943,52 @@ const E = (() => {
       }
     }
     const K = C.options.length; const vals = C.options.map(() => new Float64Array(N)); const calcDraws = {}; C.calcs.forEach(c => calcDraws[c.name] = new Float64Array(N));
-    const flags = {}; const v = {}; let badWorlds = 0, badWhere = null;
+    const flags = {}; const v = {}; let badWorlds = 0, badWhere = null, invalidValues = 0;
     for (const x of C.inputs) v[x.name] = x.point;
     for (let i = 0; i < N; i++) {
       for (const nm in draws) v[nm] = draws[nm][i];
       for (const c of C.calcs) { v[c.name] = c.fn(v); calcDraws[c.name][i] = v[c.name]; }
       const wf = {}; // a world whose chances don't fit (outside 0-100%, or a group not adding to 100%) is counted
       for (let k = 0; k < K; k++) vals[k][i] = evNode(C.options[k], v, wf);
-      if (wf.bad || wf.notOne) { badWorlds++; if (badWhere == null) badWhere = wf.where; Object.assign(flags, wf); }
+      if (vals.some(series => !Number.isFinite(series[i])) || C.calcs.some(c => !Number.isFinite(v[c.name]))) {
+        invalidValues++;
+        continue;
+      }
+      if (wf.bad || wf.notOne) { badWorlds++; if (badWhere == null) badWhere = wf.where; Object.assign(flags, wf); continue; }
+      // Compact every column together, preserving draw order and the original seed.
+      const skipped = badWorlds + invalidValues;
+      if (skipped) {
+        for (const series of vals) series[i - skipped] = series[i];
+        for (const nm in draws) draws[nm][i - skipped] = draws[nm][i];
+        for (const nm in calcDraws) calcDraws[nm][i - skipped] = calcDraws[nm][i];
+      }
     }
-    return { N, draws, calcDraws, vals, flags, badWorlds, badWhere };
+    const count = N - badWorlds - invalidValues;
+    for (const nm in draws) draws[nm] = draws[nm].subarray(0, count);
+    for (const nm in calcDraws) calcDraws[nm] = calcDraws[nm].subarray(0, count);
+    return { N: count, attempted: N, draws, calcDraws, vals: vals.map(a => a.subarray(0, count)), flags, badWorlds, badWhere, invalidValues };
   }
   function quantile(arr, q) { const s = Float64Array.from(arr).sort(); const pos = (s.length - 1) * q; const lo = Math.floor(pos), hi = Math.ceil(pos); return s[lo] + (s[hi] - s[lo]) * (pos - lo); }
   function mean(a) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
+  function equal(a, b) { return a === b || Math.abs(a - b) <= 8 * Number.EPSILON * Math.max(Math.abs(a), Math.abs(b)); }
   function summarize(sim) {
     const { vals, N } = sim; const K = vals.length; const best = new Array(K).fill(0);
-    for (let i = 0; i < N; i++) { let bk = 0; for (let k = 1; k < K; k++) if (vals[k][i] > vals[bk][i]) bk = k; best[bk]++; }
+    let ties = 0;
+    for (let i = 0; i < N; i++) {
+      let top = -Infinity, winners = 0;
+      for (const series of vals) top = Math.max(top, series[i]);
+      for (const series of vals) if (equal(series[i], top)) winners++;
+      if (winners > 1) ties++;
+      for (let k = 0; k < K; k++) if (equal(vals[k][i], top)) best[k] += 1 / winners;
+    }
     const opts = vals.map((a, k) => ({ mean: mean(a), q025: quantile(a, 0.025), q975: quantile(a, 0.975), pBest: best[k] / N }));
     const means = opts.map(o => o.mean); const bestNow = Math.max(...means);
     let pm = 0; for (let i = 0; i < N; i++) { let m = -Infinity; for (let k = 0; k < K; k++) if (vals[k][i] > m) m = vals[k][i]; pm += m; } pm /= N;
-    return { opts, evpi: pm - bestNow, bestIdx: means.indexOf(bestNow) };
+    return { opts, ties, evpi: Math.max(0, pm - bestNow), bestIdx: means.indexOf(bestNow) };
   }
   function pairStats(sim, a, b) { // a = reference, b = challenger; d = b - a
     const N = sim.N, A = sim.vals[a], B = sim.vals[b]; const d = new Float64Array(N); let pos = 0;
-    for (let i = 0; i < N; i++) { d[i] = B[i] - A[i]; if (d[i] > 0) pos++; }
+    for (let i = 0; i < N; i++) { d[i] = equal(B[i], A[i]) ? 0 : B[i] - A[i]; if (d[i] > 0) pos++; }
     return { d, pB: pos / N };
   }
   // ---------- regression-based EVPPI (Strong, Oakley & Brennan style; cubic smoother) ----------
@@ -687,10 +1019,12 @@ const E = (() => {
       }
     }
     const now = Math.max(...sim.vals.map(mean)); const nowIdx = sim.vals.map(mean).indexOf(now);
+    if (flags.bad || flags.notOne) return { error: 'Updating this chance breaks a probability total. Leave one outcome blank for the remainder.' };
+    if (!Number.isFinite(costSum) || Object.values(acc).some(x => !x.v.every(Number.isFinite))) return { error: 'Check the cost and outcome formulas.' };
     const res = { now, nowIdx, cost: costSum / N };
     let withInfo = 0;
     for (const key of ['pos', 'neg']) { const P = acc[key].w / N; const ev = Array.from(acc[key].v, s => acc[key].w > 0 ? s / acc[key].w : 0); const bi = ev.indexOf(Math.max(...ev)); res[key] = { P, ev, bestIdx: bi }; withInfo += P * ev[bi]; }
-    res.evsi = Math.max(0, withInfo - now); res.enbs = res.evsi - res.cost; res.changes = res.pos.bestIdx !== res.neg.bestIdx;
+    res.evsi = Math.max(0, withInfo - now); res.enbs = res.evsi - res.cost; res.changes = res.pos.P > 0 && res.neg.P > 0 && res.pos.bestIdx !== res.neg.bestIdx;
     // central-estimate posteriors
     const p0 = C.inputs.find(x => x.name === pName)?.point; if (Number.isFinite(p0)) { const wp = p0 * sens + (1 - p0) * (1 - spec); res.postPos = p0 * sens / wp; res.postNeg = p0 * (1 - sens) / (1 - wp); res.pGood = wp; }
     return res;
@@ -740,7 +1074,7 @@ const E = (() => {
     return { list: out, bestIdx };
   }
 
-  return { compileExpr, compileModel, pointValues, pointTree, simulate, summarize, pairStats, evppi, evsiBinary, pkCurve, breakevens, quantile };
+  return { equal, compileExpr, compileModel, pointValues, pointTree, simulate, summarize, pairStats, evppi, evsiBinary, pkCurve, breakevens, quantile };
 })();
 
 </script><script>(() => {
@@ -780,15 +1114,27 @@ function load() { const r = store.get(); if (r) { try { S = JSON.parse(r); if (S
 const content = s => JSON.stringify([s.title, s.numbers, s.options, s.diag], (k, v) => k === 'id' ? undefined : v);
 const edited = () => !!S && content(S) !== content(fresh(TPL[S.tpl] ? S.tpl : 'sam'));
 const snapshot = () => JSON.stringify(S);
-function remember() { undoSnap = snapshot(); }
+function remember() { undoSnap = snapshot(); $('#undo-edit').disabled = false; }
+const editStarts = new WeakMap();
+document.addEventListener('focusin', e => {
+  if (e.target.matches('#workspace input, #workspace select, #workspace textarea')) editStarts.set(e.target, snapshot());
+});
+function saveEdit(t) {
+  if (!editStarts.has(t)) return;
+  undoSnap = editStarts.get(t); $('#undo-edit').disabled = false;
+  editStarts.delete(t);
+}
 
 // ---------- parsing ----------
-const NUM = '-?\\d[\\d,]*(?:\\.\\d+)?\\s*[kKmM%]?|-?\\.\\d+\\s*[kKmM%]?';
+const NUM = '-?\\d+(?:,\\d{3})*(?:\\.\\d+)?\\s*[kKmM%]?|-?\\.\\d+\\s*[kKmM%]?';
 const RANGE = new RegExp(`^\\s*(${NUM})\\s*(?:to|–|—|\\.\\.|-)\\s*(${NUM})\\s*(?:[,;(]?\\s*(?:~|likely|mid)\\s*(${NUM})\\s*\\)?)?\\s*$`, 'i');
 const EMBS = `(${NUM})\\s*(?:–|—|\\.\\.|\\bto\\b)\\s*(${NUM})(?:\\s*~\\s*(${NUM}))?`; const EMB = new RegExp(EMBS, 'i'), EMBG = new RegExp(EMBS, 'gi');
 function pnum(s) { s = s.replace(/[\s,]/g, ''); let m = 1; const u = s.slice(-1).toLowerCase(); if (u === 'k') m = 1e3; if (u === 'm') m = 1e6; if (u === '%') m = 0.01; if (m !== 1) s = s.slice(0, -1); return parseFloat(s) * m; }
 function parseRange(str) {
-  const m = RANGE.exec(String(str || '')); if (!m) return null;
+  const source = String(str || '').replace(/−/g, '-');
+  const m = RANGE.exec(source); if (!m) return null;
+  // A plain minus between numbers is subtraction. Keep the compact 20-45% range shorthand.
+  if (!/to|–|—|\.\./i.test(source) && !m[3] && !/^\s*\d+(?:\.\d+)?-[\d.]+\s*[kKmM%]\s*$/.test(source)) return null;
   const sfx = t => (t.trim().slice(-1).match(/[kKmM%]/) || [''])[0];
   let [a, b, c] = [m[1], m[2], m[3]]; const s2 = sfx(b); if (s2 && !sfx(a)) a = a + s2; if (c && s2 && !sfx(c)) c = c + s2;
   let lo = pnum(a), hi = pnum(b); if (lo > hi) [lo, hi] = [hi, lo]; const mid = c != null ? pnum(c) : (lo + hi) / 2;
@@ -801,14 +1147,14 @@ function idsIn(str) { return (String(str || '').match(/[A-Za-z_][A-Za-z0-9_]*/g)
 // ---------- compute ----------
 let R = null;
 function buildModel() {
-  const probNames = new Set(); const walkP = n => { idsIn(n.prob).forEach(x => probNames.add(x)); (n.branches || []).forEach(walkP); }; S.options.forEach(o => o.branches.forEach(walkP));
-  const inputs = [], meta = {}, rowErr = {};
+  const probNames = new Set(); const walkP = n => { const p = String(n.prob || '').trim().match(/^(?:(?:1|100%)\s*[-−]\s*)?([A-Za-z_]\w*)$/); if (p) probNames.add(p[1]); (n.branches || []).forEach(walkP); }; S.options.forEach(o => o.branches.forEach(walkP));
+  const inputs = [], meta = Object.create(null);
   const fixed = [], calcs = [];
   for (const v of S.numbers) {
     const isProb = probNames.has(v.name); const lab = numLabel(v);
     const hasR = String(v.low).trim() !== '' || String(v.high).trim() !== '';
     const lk = constVal(v.likely);
-    if (hasR) { const lo = constVal(v.low), hi = constVal(v.high); const md = Number.isFinite(lk) ? lk : (lo + hi) / 2; fixed.push({ id: v.id, key: 'n:' + v.name, name: v.name, label: lab, kind: 'range', low: lo, median: md, high: hi, isProb }); }
+    if (hasR) { const lo = constVal(v.low), hi = constVal(v.high); const md = v.likely.trim() ? lk : (lo + hi) / 2; fixed.push({ id: v.id, key: 'n:' + v.name, name: v.name, label: lab, kind: 'range', low: lo, median: md, high: hi, isProb }); }
     else if (Number.isFinite(lk)) fixed.push({ id: v.id, name: v.name, label: lab, kind: 'fixed', value: lk, isProb });
     else calcs.push({ id: v.id, name: v.name, label: lab, kind: 'calc', expr: v.likely, isProb });
     { const ref = Number.isFinite(lk) ? lk : (constVal(v.low) + constVal(v.high)) / 2; meta[v.name] = { label: lab, isProb, isMoney: !isProb && Math.abs(ref) >= 100, row: v.id }; }
@@ -817,7 +1163,7 @@ function buildModel() {
   const mapN = (n, optLabel) => {
     const o = { id: n.id, label: n.label, name: n.label };
     for (const f of ['value', 'prob']) {
-      const raw = n[f]; const r = parseRange(raw);
+      const raw = n[f]?.replace(/−/g, '-'); const r = parseRange(raw);
       if (r) { const nm = 'u_' + n.id + '_' + f; const lab = `“${n.label || optLabel}” ${f === 'prob' ? 'chance' : 'value'}`; fixed.push({ id: nm, name: nm, label: lab, kind: 'range', low: r.lo, median: r.mid, high: r.hi, isProb: f === 'prob' }); meta[nm] = { label: lab, isProb: f === 'prob', isMoney: f !== 'prob', node: n.id, field: f }; o[f] = nm; }
       else if (EMB.test(String(raw || ''))) { let j = 0; o[f] = String(raw).replace(EMBG, (m0, a, b, c) => { const rr = parseRange(a + ' to ' + b + (c ? ' ~' + c : '')); const nm = 'u_' + n.id + '_' + f + (j++); const lab = `“${n.label || optLabel}” ${f === 'prob' ? 'chance' : 'value'}`; fixed.push({ id: nm, name: nm, label: lab, kind: 'range', low: rr.lo, median: rr.mid, high: rr.hi, isProb: f === 'prob' }); meta[nm] = { label: lab, isProb: f === 'prob', isMoney: f !== 'prob', node: n.id, field: f }; return '(' + nm + ')'; }); }
       else o[f] = f === 'prob' && String(raw || '').trim() === '' ? 'rest' : raw;
@@ -827,7 +1173,7 @@ function buildModel() {
   const options = S.options.map(o => { const m = mapN(o, o.label); m.name = o.label; return m; });
   // order calcs so dependencies come first
   const done = new Set(fixed.map(x => x.name)); const ordered = []; let rest = calcs.slice(), guard = 0;
-  while (rest.length && guard++ < 50) { const next = []; for (const c of rest) { if (depsOf(c.expr).every(d => done.has(d) || !S.numbers.some(v => v.name === d))) { ordered.push(c); done.add(c.name); } else next.push(c); } if (next.length === rest.length) { ordered.push(...next); break; } rest = next; }
+  while (rest.length && guard++ <= calcs.length) { const next = []; for (const c of rest) { if (depsOf(c.expr).every(d => done.has(d) || !S.numbers.some(v => v.name === d))) { ordered.push(c); done.add(c.name); } else next.push(c); } if (next.length === rest.length) { ordered.push(...next); break; } rest = next; }
   return { inputs: fixed.concat(ordered), options, meta };
 }
 function compute() {
@@ -835,17 +1181,31 @@ function compute() {
   C.errors.forEach(e => { if (/^Unexpected|^Expected|^Incomplete/.test(e.msg)) e.msg = 'Can’t read this formula (' + e.msg.toLowerCase() + '). Use numbers, names, + − * / and brackets.'; else if (/^Unknown name/.test(e.msg)) e.msg = e.msg.replace('Unknown name', 'No shared number called') + '. Add it under Shared numbers or fix the spelling.'; });
   R = { C, M, errors: C.errors, ok: false };
   const pv = E.pointValues(C); R.point = pv; R.ptree = E.pointTree(C, pv.v);
-  if (!C.errors.length) C.errors.push(...chanceErrors(C, pv.v));
+  if (!C.errors.length) {
+    C.errors.push(...chanceErrors(C, pv.v));
+    for (const c of C.calcs) if (!Number.isFinite(pv.v[c.name])) C.errors.push({ where: 'input:' + c.inp.id, msg: 'Check the formula for ' + c.name + '. It has no finite value.' });
+    const check = n => {
+      if (![n.value, n.cum].every(Number.isFinite)) C.errors.push({ where:'node:' + n.id, field:'value', msg:'Check the value on “' + (n.label || 'this branch') + '”. The result must be finite.' });
+      n.children.forEach(check);
+    };
+    R.ptree.forEach(check);
+  }
   R.pBest = pv.vals.length && pv.vals.every(Number.isFinite) ? pv.vals.indexOf(Math.max(...pv.vals)) : -1;
   if (C.errors.length || R.pBest < 0) return;
   R.hasRanges = M.inputs.some(x => x.kind === 'range');
-  R.sim = E.simulate(C, 10000, String(S.seed == null ? SEED : S.seed)); R.sum = E.summarize(R.sim); R.be = E.breakevens(C); R.ok = true;
+  R.sim = E.simulate(C, 10000, String(S.seed == null ? SEED : S.seed));
+  if (R.sim.invalidValues || !R.sim.N) {
+    R.errors.push({ where:'model:', msg: R.sim.invalidValues ? 'A formula is undefined in part of your range. Check for division by zero or invalid inputs.' : 'No valid simulations. Check the chance ranges and leave one outcome blank to take the rest.' });
+    return;
+  }
+  R.sum = E.summarize(R.sim); R.be = E.breakevens(C); R.ok = true;
   R.evppi = C.inputs.filter(x => R.sim.draws[x.name]).map(x => ({ label: M.meta[x.name].label, v: E.evppi(R.sim, x.name) })).sort((a, b) => b.v - a.v);
   const order = pv.vals.map((v, i) => i).sort((a, b) => pv.vals[b] - pv.vals[a]); R.order = order;
-  R.tie = order.length > 1 && Math.round(pv.vals[order[0]] - pv.vals[order[1]]) === 0; // level options: no leader to highlight
+  R.tie = order.length > 1 && E.equal(pv.vals[order[0]], pv.vals[order[1]]); // level options: no leader to highlight
   R.pair = pickPair();
   const d = S.diag || {}; R.diag = null;
-  if (d.on && d.name && M.meta[d.name]) { const acc = constVal(d.acc), cost = 'abs(' + String(d.cost || '0') + ')'; if (acc >= 0.5 && acc <= 1) { R.diag = E.evsiBinary(C, R.sim, d.name, acc, acc, cost); if (!R.diag.error) R.diag.pk = E.pkCurve(C, d.name, acc, acc, cost); } }
+  if (d.on && !C.inputs.some(x => x.name === d.name && x.inp.isProb)) d.name = C.inputs.find(x => x.inp.isProb)?.name || '';
+  if (d.on && d.name && M.meta[d.name] && d.cost?.trim()) { const acc = constVal(d.acc), cost = 'abs(' + String(d.cost || '0') + ')'; if (acc >= 0.5 && acc <= 1) { R.diag = E.evsiBinary(C, R.sim, d.name, acc, acc, cost); if (!R.diag.error) R.diag.pk = E.pkCurve(C, d.name, acc, acc, cost); } }
   R.surprise = surprise();
 }
 // head to head: the leader against one challenger. By default the challenger is the option that beats the leader
@@ -863,7 +1223,7 @@ function pickPair() {
 function chanceErrors(C, v) {
   const out = [];
   // add decimals only when rounding would show a misleading 0% or 100% (a group at 99.99% must not read "100%, not 100%")
-  const share = x => { let d = 0; while (d < 3 && [0, 100].includes(+(x * 100).toFixed(d))) d++; return pct(x, d); };
+  const share = x => { let d = 0; while (d < 8 && x !== 0 && x !== 1 && [0, 100].includes(+(x * 100).toFixed(d))) d++; return pct(x, d); };
   const walk = n => {
     if (!n.children.length) return;
     let s = 0, hasRest = false; const ids = [];
@@ -874,7 +1234,7 @@ function chanceErrors(C, v) {
       else s += p;
     }
     const after = `The chances after “${n.label || n.name || 'this card'}”`;
-    if (!hasRest && Math.abs(s - 1) > 1e-6) out.push({ where: 'node:' + n.id, marks: ids, msg: `${after} add up to ${share(s)}, not 100%. Make them add up, or leave one empty to take the rest.` });
+    if (!hasRest && Math.abs(s - 1) > 1e-9) out.push({ where: 'node:' + n.id, marks: ids, msg: `${after} add up to ${share(s)}, not 100%. Make them add up, or leave one empty to take the rest.` });
     else if (hasRest && s > 1 + 1e-9) out.push({ where: 'node:' + n.id, marks: ids, msg: `${after} already add up to ${share(s)}, which leaves nothing for the empty one. Bring them down to 100% or less.` });
     n.children.forEach(walk);
   };
@@ -899,42 +1259,55 @@ function surprise() {
 
 // ---------- formatting ----------
 const cur = () => S.cur == null ? '$' : S.cur;
-function money(x, k) { if (!Number.isFinite(x)) return '—'; const a = Math.abs(x); const s = k && a >= 1000 ? (a / 1000).toLocaleString('en-GB', { maximumFractionDigits: a >= 1e4 ? 0 : 1 }) + 'k' : Math.round(a).toLocaleString('en-GB'); return (x <= -0.5 ? '−' : '') + cur() + s; }
-const pct = (x, d = 0) => Number.isFinite(x) ? (x * 100).toFixed(d) + '%' : '—';
+function money(x, k) { if (!Number.isFinite(x)) return '—'; const a = Math.abs(x); const s = k && a >= 1000 ? (a / 1000).toLocaleString('en-GB', { maximumFractionDigits: a >= 1e4 ? 0 : 1 }) + 'k' : (a && a < .001 ? a.toExponential(2) : a.toLocaleString('en-GB', {maximumFractionDigits:a < 1 ? 6 : a < 1000 ? 2 : 0})); return (x < 0 ? '−' : '') + cur() + s; }
+function pct(x, d = 0) {
+  if (!Number.isFinite(x)) return '—';
+  if (!d && x > 0 && x < 1 && (x < .005 || x >= .995)) d = 2;
+  return (x * 100).toFixed(d) + '%';
+}
 function numf(x) { if (!Number.isFinite(x)) return '—'; const a = Math.abs(x); return (x < 0 ? '−' : '') + a.toLocaleString('en-GB', { maximumFractionDigits: a >= 100 ? 0 : a >= 1 ? 2 : 3 }); }
-const fmtIn = (x, isProb) => isProb ? pct(x, 1).replace('.0%', '%') : numf(x);
+function fmtIn(x, isProb) {
+  if (!isProb) return numf(x);
+  if (!Number.isFinite(x)) return '—';
+  if (x > 0 && x < .000001) return '<0.0001%';
+  if (x < 1 && x > .999999) return '>99.9999%';
+  const precision = x < .001 || x > .999 || Math.abs(x * 1e6 - Math.round(x * 1e6)) < 1e-8 ? 4 : 1;
+  return +(x * 100).toFixed(precision) + '%';
+}
 const fmtVar = (name, x) => { const m = R && R.M && R.M.meta[name]; return m && m.isProb ? fmtIn(x, true) : m && m.isMoney ? money(x) : numf(x); };
 
 // ---------- tree rendering ----------
 function card(n, isOpt, depth) {
   const eq = f => `<span class="eq num" id="q-${n.id}-${f}"></span>`;
-  const flds = isOpt ? `<label title="What choosing this costs (−) or earns (+) for sure, before anything uncertain happens: fees, severance, recruiting…"><span class="fl">certain value</span><input data-id="${n.id}" data-f="value" value="${esc(n.value)}" placeholder="0">${eq('value')}</label>`
-    : `<label><span class="fl">chance</span><input data-id="${n.id}" data-f="prob" value="${esc(n.prob)}" placeholder="the rest">${eq('prob')}</label><label title="What this outcome adds (+) or costs (−) if it happens"><span class="fl">value if it happens</span><input data-id="${n.id}" data-f="value" value="${esc(n.value)}" placeholder="0">${eq('value')}</label>`;
-  return `<div class="card ${isOpt ? 'opt' : 'out'}" id="c-${n.id}" data-depth="${depth}">
+  const flds = isOpt ? `<label title="What choosing this costs (−) or earns (+) for sure, before anything uncertain happens: fees, severance, recruiting…"><span class="fl">certain value</span><textarea rows="1" data-id="${n.id}" data-f="value" placeholder="0">${esc(n.value)}</textarea>${eq('value')}</label>`
+    : `<label><span class="fl">chance</span><textarea rows="1" data-id="${n.id}" data-f="prob" placeholder="the rest">${esc(n.prob)}</textarea>${eq('prob')}</label><label title="What this outcome adds (+) or costs (−) if it happens"><span class="fl">value if it happens</span><textarea rows="1" data-id="${n.id}" data-f="value" placeholder="0">${esc(n.value)}</textarea>${eq('value')}</label>`;
+  return `<div role="group" aria-label="${isOpt ? 'Option' : 'Outcome'} ${esc(n.label)}" class="card ${isOpt ? 'opt' : 'out'}" id="c-${n.id}" data-depth="${depth}">
     <input class="nm" data-id="${n.id}" data-f="label" value="${esc(n.label)}" placeholder="${isOpt ? 'Name an option' : 'What happens'}" aria-label="${isOpt ? 'Option name' : 'Outcome'}">
     <div class="fields">${flds}</div><div class="err" id="e-${n.id}"></div>
-    ${n.branches && n.branches.length ? '' : `<button class="split" data-split="${n.id}">+ what could happen?</button>`}
+    ${isOpt || n.branches.length ? `<div class="evrow"><span>${isOpt ? 'Expected value' : 'Branch EV'}</span><b id="ev-${n.id}"></b></div>` : ''}
+    ${n.branches && n.branches.length ? '' : `<button class="split" data-split="${n.id}">+ Add outcomes</button>`}
     <div class="acts"><button class="x" data-del="${n.id}" title="Delete" aria-label="Delete">✕</button></div></div>`;
 }
 function sub(n, isOpt, depth) {
   const kids = n.branches || [];
   if (!kids.length) return `<div class="node leaf">${card(n, isOpt, depth)}<span class="lead"></span><span class="total num" id="t-${n.id}"></span></div>`;
-  return `<div class="node">${card(n, isOpt, depth)}<div class="junction"><button class="jx" data-clear="${n.id}" title="Remove all outcomes" aria-label="Remove all outcomes of ${esc(n.label || 'this branch')}">✕</button><b id="ev-${n.id}"></b></div><div class="kids">${kids.map(k => `<div class="kid">${sub(k, false, depth + 1)}</div>`).join('')}<div class="kid adder"><button class="addopt addout" data-split="${n.id}">+ Add an outcome</button></div></div></div>`;
+  return `<div class="node">${card(n, isOpt, depth)}<div class="junction"><button class="jx" data-clear="${n.id}" title="Remove all outcomes" aria-label="Remove all outcomes of ${esc(n.label || 'this branch')}">✕</button></div><div class="kids">${kids.map(k => `<div class="kid">${sub(k, false, depth + 1)}</div>`).join('')}<div class="kid adder"><button class="addopt addout" data-split="${n.id}">+ Add an outcome</button></div></div></div>`;
 }
 // columns: equal card widths per depth, endings aligned in one Result column, labelled bands behind
+const stacked = () => matchMedia('(max-width:760px)').matches;
 function layout() {
-  const inner = $('#tree-inner'); if (!inner) return; const bands = $('#bands');
+  const inner = $('#tree-inner'); if (!inner || !inner.offsetWidth || stacked()) return; const bands = $('#bands');
   const cards = $$('.card', inner); cards.forEach(c => c.style.width = '');
   $$('.lead', inner).forEach(l => l.style.width = '0px');
-  $$('.junction', inner).forEach(j => { const b = j.querySelector('b'); j.style.width = Math.max(56, (b ? b.offsetWidth : 0) + 16) + 'px'; });
+
   const byD = {}; cards.forEach(c => (byD[c.dataset.depth] = byD[c.dataset.depth] || []).push(c));
   Object.values(byD).forEach(list => { const w = Math.max(...list.map(c => c.offsetWidth)); list.forEach(c => c.style.width = w + 'px'); });
   const box = inner.getBoundingClientRect(), k = (inner.offsetWidth && box.width / inner.offsetWidth) || 1; const rel = el => { const r = el.getBoundingClientRect(); return { l: (r.left - box.left) / k, r: (r.right - box.left) / k }; };
   const leaves = $$('.node.leaf > .card', inner); const maxR = Math.max(...leaves.map(c => rel(c).r), 0);
   $$('.node.leaf', inner).forEach(n => { const c = n.querySelector('.card'); n.querySelector('.lead').style.width = (maxR - rel(c).r + 18) + 'px'; });
-  const cols = []; const root = rel($('.root', inner)); cols.push({ l: 0, r: root.r + 14, t: 'Decision', cls: 'b0' });
+  const cols = []; const root = rel($('.root', inner)); cols.push({ l: 0, r: root.r + 14, t: '', cls: 'b0' });
   Object.keys(byD).sort((a, b) => a - b).forEach(d => { const rs = byD[d].map(rel); cols.push({ l: Math.min(...rs.map(x => x.l)) - 10, r: Math.max(...rs.map(x => x.r)) + 10, t: d == 1 ? 'Options · you choose' : d == 2 ? 'Outcomes · chance decides' : 'Further outcomes', cls: d == 1 ? 'b1' : 'b2' }); });
-  const tots = $$('.total', inner).map(rel); if (tots.length) cols.push({ l: maxR + 22, r: Math.max(...tots.map(x => x.r)) + 12, t: 'Result', cls: 'b3' });
+  const tots = $$('.total', inner).map(rel); if (tots.length) cols.push({ l: maxR + 22, r: Math.max(...tots.map(x => x.r)) + 12, t: 'Path total', cls: 'b3' });
   bands.innerHTML = cols.map(c => `<div class="band ${c.cls}" style="left:${c.l}px;width:${Math.max(0, c.r - c.l)}px"><span>${c.t}</span></div>`).join('');
 }
 function renderTree() {
@@ -944,7 +1317,7 @@ function renderTree() {
   fitAll(); layout();
 }
 function renderNumbers() {
-  $('#numbers').innerHTML = `<h2>Shared numbers</h2><p class="s">For anything used in more than one place, like <code>sam_vs_average_per_year</code> in the example: type its name in any tree field. The description under the name is what the results show. Fill Low and High to make it a range, or leave them empty for a known number. “Likely” can also be a formula.</p>
+  $('#numbers').innerHTML = `<h2>Shared numbers</h2><p class="s">Use a name in any tree field to reuse an estimate. Enter a value or formula in Likely. Add Low and High to simulate a range. With both limits set, a blank Likely uses their midpoint.</p>
   <details class="why" ${S.whyOpen ? 'open' : ''} id="why"><summary>Why tag the evidence, and how to use it</summary>
     <p><b>What it is.</b> A label on each number: is it from <i>data</i>, <i>expert judgement</i> or a <i>guess</i>, and how confident is whoever gave it? It is a record, not an input. No calculation uses it.</p>
     <p><b>Why it doesn't change the maths.</b> The range already says how unsure you are. Adjusting the numbers again for “low confidence” would count the same doubt twice, and a discount pushes costs and benefits in opposite directions: an uncertain cost would make its option look <i>cheaper</i>. If the evidence is weak, the honest fix is a wider range.</p>
@@ -957,46 +1330,63 @@ function renderNumbers() {
     </ul>
   </details>
   <div class="ntwrap"><table class="nt" ${S.numbers.length ? '' : 'hidden'}><thead><tr><th>Name and description</th><th>Likely</th><th>Low</th><th>High</th><th>Shape</th><th title="What the number rests on">Evidence</th><th title="How sure whoever gave it is">Confidence</th><th></th></tr></thead><tbody>
-  ${S.numbers.map(v => `<tr id="r-${v.id}"><td class="nmc"><input data-num="${v.id}" data-f="name" data-old="${esc(v.name)}" value="${esc(v.name)}" aria-label="Name"><input data-num="${v.id}" data-f="desc" value="${esc(v.desc || '')}" placeholder="Plain description for the results" aria-label="Description"></td><td><input data-num="${v.id}" data-f="likely" value="${esc(v.likely)}" aria-label="Likely"></td><td><input data-num="${v.id}" data-f="low" value="${esc(v.low)}" placeholder="—" aria-label="Low"></td><td><input data-num="${v.id}" data-f="high" value="${esc(v.high)}" placeholder="—" aria-label="High"></td><td class="spark" id="sp-${v.id}"></td><td class="evc"><select data-num="${v.id}" data-f="evType" aria-label="Evidence type">${EV_TYPES.map(([k, t]) => `<option value="${k}" ${(v.evType || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="evc"><select data-num="${v.id}" data-f="evStrength" aria-label="Confidence">${EV_STRENGTH.map(([k, t]) => `<option value="${k}" ${(v.evStrength || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td><button class="x" data-delnum="${v.id}" aria-label="Delete">✕</button></td></tr><tr><td colspan="8" class="msg" id="m-${v.id}"></td></tr>`).join('')}
+  ${S.numbers.map(v => `<tr id="r-${v.id}"><td class="nmc"><input data-num="${v.id}" data-f="name" data-old="${esc(v.name)}" value="${esc(v.name)}" aria-label="Name"><textarea rows="1" data-num="${v.id}" data-f="desc" placeholder="Plain description for the results" aria-label="Description">${esc(v.desc || '')}</textarea></td><td><input data-num="${v.id}" data-f="likely" value="${esc(v.likely)}" aria-label="Likely"></td><td><input data-num="${v.id}" data-f="low" value="${esc(v.low)}" placeholder="—" aria-label="Low"></td><td><input data-num="${v.id}" data-f="high" value="${esc(v.high)}" placeholder="—" aria-label="High"></td><td class="spark" id="sp-${v.id}"></td><td class="evc"><select data-num="${v.id}" data-f="evType" aria-label="Evidence type">${EV_TYPES.map(([k, t]) => `<option value="${k}" ${(v.evType || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td class="evc"><select data-num="${v.id}" data-f="evStrength" aria-label="Confidence">${EV_STRENGTH.map(([k, t]) => `<option value="${k}" ${(v.evStrength || '') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td><td><button class="x" data-delnum="${v.id}" aria-label="Delete">✕</button></td></tr><tr><td colspan="8" class="msg" id="m-${v.id}"></td></tr>`).join('')}
   </tbody></table></div><button class="btn below" data-addnum="1">+ Add a number</button>`;
+  for (const row of $$('.nt tr[id]')) {
+    fit($('textarea',row));
+    const number = $('input',row).value;
+    for (const control of $$('input,textarea,select,button',row)) control.setAttribute('aria-label', control.getAttribute('aria-label') + ' · ' + number);
+    Array.from(row.cells).forEach((cell, i) => cell.dataset.label = $$('.nt th')[i].textContent);
+  }
 }
-// long formulas are shown capped so the tree stays readable at full size; the field opens up while it is being edited
-const FIELD_CAP = 24;
+// Wrap formulas and descriptions at the available width.
 function fit(el) {
-  if (!el || !el.matches('.fields input, .card .nm')) return;
-  const nm = el.classList.contains('nm'), n = (el.value || el.placeholder || '').length + 2;
-  el.style.width = Math.max(nm ? 14 : 6, nm || el === document.activeElement ? n : Math.min(n, FIELD_CAP)) + 'ch';
-  if (!nm) el.classList.toggle('capped', el !== document.activeElement && n > FIELD_CAP);
+  if (!el || !el.matches('.fields textarea, .card .nm, .nt textarea')) return;
+  if (el.tagName === 'TEXTAREA') {
+    el.style.height = 'auto';
+    el.style.height = (el.scrollHeight + 2) + 'px';
+    return;
+  }
+  el.style.width = '100%';
 }
-function fitAll() { $$('.fields input, .card .nm').forEach(fit); }
+function fitAll() { $$('.fields textarea, .card .nm, .nt textarea').forEach(fit); }
 // the title wraps on narrow screens instead of being cut off; it grows to fit its text
 function sizeTitle() { const t = $('#title'); t.style.height = 'auto'; t.style.height = t.scrollHeight + t.offsetHeight - t.clientHeight + 'px'; }
-function renderAll() { $('#title').value = S.title; sizeTitle(); $('#curr').value = cur(); renderTree(); renderNumbers(); renderSideShell(); refresh(0); }
+function renderAll() { R = null; $('#title').value = S.title; sizeTitle(); $('#curr').value = cur(); renderTree(); renderNumbers(); renderSideShell(); refresh(0); }
 
 // ---------- paint after compute ----------
 function paintTree() {
   const errBy = {}; R.errors.forEach(e => { let id = e.where.split(':')[1]; const m = R.M.meta[id]; if (e.where.startsWith('input:') && m && m.node) id = m.node; (errBy[id] = errBy[id] || []).push(e.msg); });
   $$('.err').forEach(el => el.textContent = (errBy[el.id.slice(2)] || []).join(' '));
   const at = {}; const idx = n => { at[n.id] = n; n.children.forEach(idx); }; (R.ptree || []).forEach(idx);
-  $$('.fields input').forEach(inp => {
+  $$('.fields textarea').forEach(inp => {
     const r = parseRange(inp.value), raw = inp.value.trim(); inp.classList.toggle('ranged', !!r);
     const bad = !!R.errors.find(e => e.where === 'node:' + inp.dataset.id && e.field === inp.dataset.f);
     const inGroup = inp.dataset.f === 'prob' && R.errors.some(e => e.marks && e.marks.includes(inp.dataset.id)); // a group whose chances don't add up
     inp.classList.toggle('bad', bad || inGroup);
-    inp.title = r ? `Range ${r.lo.toLocaleString('en-GB')} to ${r.hi.toLocaleString('en-GB')}, likely ${r.mid.toLocaleString('en-GB')}` : raw.length + 2 > FIELD_CAP ? raw : '';
+    const card = inp.closest('.card'), name = card.querySelector('.nm').value || 'this branch';
+    card.setAttribute('aria-label', name);
+    card.querySelector('.x').setAttribute('aria-label', 'Delete ' + name);
+    inp.setAttribute('aria-label', name + ', ' + inp.parentElement.querySelector('.fl').textContent);
+    inp.setAttribute('aria-invalid', String(bad || inGroup));
+    inp.title = r ? `Range ${r.lo.toLocaleString('en-GB')} to ${r.hi.toLocaleString('en-GB')}, likely ${r.mid.toLocaleString('en-GB')}` : raw;
     // a name or formula shows what it comes to at the likely values, so every path can be checked by hand
     const q = $(`#q-${inp.dataset.id}-${inp.dataset.f}`), n = at[inp.dataset.id];
-    if (q) q.textContent = !bad && n && raw && !r && !Number.isFinite(constVal(raw)) ? '= ' + (inp.dataset.f === 'prob' ? fmtIn(n.prob, true) : money(n.value)) : '';
+    if (q) q.textContent = !inp.closest('.node.leaf > .card.opt') && R.ok && !bad && n && raw && (r || !Number.isFinite(constVal(raw))) ? '= ' + (inp.dataset.f === 'prob' ? fmtIn(n.prob, true) : money(n.value)) : '';
   });
-  // a chance point whose chances don't fit (or that sits above one) has no honest value: show a dash, not a number
-  const grp = new Set(R.errors.filter(e => e.marks).map(e => e.where.slice(5))), badProb = new Set(R.errors.filter(e => e.field === 'prob').map(e => e.where.slice(5)));
-  const walk = (n, isOpt, k) => {
-    if (n.children.length) { let off = grp.has(n.id); n.children.forEach((c, i) => { if (walk(c, false) || badProb.has(c.id)) off = true; const inp = $(`[data-id="${c.id}"][data-f="prob"]`); if (inp && inp.value.trim() === '') { inp.placeholder = 'the rest (' + pct(c.prob) + ')'; fit(inp); } }); const el = $('#ev-' + n.id); if (el) el.textContent = off ? '—' : money(n.ev); return off; }
-    else { const el = $('#t-' + n.id); if (el) el.textContent = money(n.cum); return false; }
+  const walk = n => {
+    const ev = $('#ev-' + n.id), total = $('#t-' + n.id);
+    if (ev) ev.textContent = R.ok ? money(n.ev) : '—';
+    if (total) total.textContent = R.ok ? money(n.cum) : '—';
+    for (const child of n.children) {
+      const field = $(`[data-id="${child.id}"][data-f="prob"]`);
+      if (!field.value.trim()) field.placeholder = R.ok ? 'Remainder (' + fmtIn(child.prob, true) + ')' : 'Remainder';
+      walk(child);
+    }
   };
-  (R.ptree || []).forEach((o, k) => walk(o, true, k)); layout();
+  R.ptree.forEach(walk); fitAll(); layout();
   $$('.card.best').forEach(c => c.classList.remove('best')); $$('.kid.best-path').forEach(c => c.classList.remove('best-path'));
-  if (R.ok && !R.tie && R.pBest >= 0 && S.options[R.pBest]) { const id = S.options[R.pBest].id; const c = $('#c-' + id); c && c.classList.add('best'); const k = $('#k-' + id); k && k.classList.add('best-path'); }
+  if (R.ok && !unnamed() && !R.tie && R.pBest >= 0 && S.options.length > 1 && S.options[R.pBest]) { const id = S.options[R.pBest].id; const c = $('#c-' + id); c && c.classList.add('best'); const k = $('#k-' + id); k && k.classList.add('best-path'); }
 }
 function spark(v) {
   const x = R.C.inputs.find(i => i.inp.id === v.id); if (!x || !x.grid) return '';
@@ -1026,30 +1416,34 @@ function paintNumbers() {
 }
 
 // ---------- side panel ----------
+function diagnosticInputs() {
+  return R ? R.C.inputs.filter(x => x.inp.isProb).map(x => [x.name, x.inp.label]) : [];
+}
 function renderSideShell() {
-  const probNames = R && R.M ? Object.entries(R.M.meta).filter(([k, m]) => m.isProb).map(([k, m]) => [k, m.label]) : [];
+  const probNames = diagnosticInputs();
   const d = S.diag || {};
   $('#side').innerHTML = `<button class="side-mini" data-side="show" aria-label="Show the results panel"><span class="chev" aria-hidden="true">‹</span><span class="mini-txt">Leads: <b id="mini-best"></b></span></button>
-  <div class="side-body"><div class="side-head"><h2>Where it stands</h2><button class="side-hide" data-side="hide" aria-label="Hide the results panel" title="Hide to give the tree more room">Hide ›</button></div><div id="v-head"></div><div class="flip" id="v-flip"></div><div id="v-bars"></div>
-  <details class="deep" id="deep" ${S.deepOpen ? 'open' : ''}><summary>Go deeper</summary>
+  <div class="side-body"><div class="side-head"><h2>Where it stands</h2><button class="side-hide" data-side="hide" aria-label="Hide the results panel" title="Hide to give the tree more room">Hide ›</button></div><div id="v-head"></div><div id="v-bars"></div><div class="flip" id="v-flip"></div>
+  <details class="deep" id="deep" ${S.deepOpen ? 'open' : ''}><summary>Go deeper · uncertainty and tests</summary>
     <div id="v-worlds"></div><div id="v-voi"></div>
     <h3>Is a diagnostic month worth it?</h3>
-    <p class="muted">A trial that signals whether a chance event will happen, such as whether coaching is taking. Worth running only if some result would change what you do.</p>
+    <p class="muted">Test whether a trial could change the decision. Use a shared probability or a range directly in a chance field.</p>
     <p><label><input type="checkbox" id="dg-on" ${d.on ? 'checked' : ''}> Price one</label></p>
     <div id="dg-form" ${d.on ? '' : 'hidden'}>
-      <p>Signals <select id="dg-name">${probNames.map(([k, l]) => `<option value="${esc(k)}" ${d.name === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></p>
-      <p>Reads right <input id="dg-acc" value="${esc(d.acc || '75%')}" size="5"> of the time. Cost of running it <input id="dg-cost" value="${esc(d.cost || '-1500')}" size="22" title="Negative, like every cost. Can be a formula."></p>
+      <p>Signals <select id="dg-name" aria-label="Event to test">${probNames.map(([k, l]) => `<option value="${esc(k)}" ${d.name === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></p>
+      <p>Reads right <input id="dg-acc" aria-label="Signal accuracy" value="${esc(d.acc ?? '75%')}" size="5"> of the time. Cost of running it <input id="dg-cost" aria-label="Cost of the test" value="${esc(d.cost ?? '-1500')}" size="22" title="Negative, like every cost. Can be a formula."></p>
       <div id="v-diag"></div></div>
     <p class="muted seed"><label>Random seed <input id="seed" value="${esc(S.seed == null ? SEED : S.seed)}" size="7" inputmode="numeric"></label> The same seed always gives the same results. Try another to check the answer doesn't hinge on one set of draws.</p>
   </details>
   <details class="deep" id="notebox" ${S.noteOpen ? 'open' : ''}><summary>Meeting note</summary>
     <p class="muted">A plain summary to paste into minutes or an email, including what each number rests on.</p>
-    <textarea id="v-note" readonly rows="12"></textarea>
+    <textarea id="v-note" aria-label="Meeting note" readonly rows="12"></textarea>
     <button class="btn below" id="copy-note">Copy the note</button>
   </details></div>`;
   applySide();
 }
 function flips() {
+  if (R.tie) return [];
   const k = R.pBest, out = [];
   R.be.list.forEach(be => { const up = be.crossings.find(c => c.at > be.point), dn = [...be.crossings].reverse().find(c => c.at < be.point); const unit = be.uncertain ? be.U - be.L : Math.abs(be.point) || 1;
     if (up && up.from === k) out.push({ be, dir: 'rises above', at: up.at, win: up.to, inR: up.inRange, dist: (up.at - be.point) / unit });
@@ -1065,55 +1459,45 @@ function flipCond(f, html) {
 }
 // the same, without the current value: "is less than $10,000" / "is above 43.3%"
 function whereCond(f) { const nm = f.be.name; if (f.be.point < 0 && f.at < 0) return `is ${f.dir === 'rises above' ? 'less' : 'more'} than ${fmtVar(nm, -f.at)}`; return `is ${f.dir === 'rises above' ? 'above' : 'below'} ${fmtVar(nm, f.at)}`; }
-// 3–6 round axis values from a to b (steps of 1, 2 or 5 × 10ⁿ, never below 1 so money() labels stay exact); 0 is always one of them
-function axisTicks(a, b) {
-  const raw = (b - a) / 4, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p, step = Math.max(1, (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p), out = [];
-  for (let t = Math.ceil(a / step) * step; t <= b; t += step) out.push(Math.round(t / step) * step || 0);
-  return out;
+// All options use one expected-value scale. Keep labels in HTML so names and units reflow.
+function comparison() {
+  const values = R.point.vals, rows = R.sum.opts;
+  const domain = values.concat(R.hasRanges ? rows.flatMap(r => [r.q025, r.q975]) : []);
+  const min = Math.min(0, ...domain), max = Math.max(0, ...domain);
+  const x = n => min === max ? 50 : 2 + 96 * (n - min) / (max - min);
+  const zero = x(0);
+  const lines = R.order.map(i => {
+    const row = rows[i], value = values[i], point = x(value);
+    const start = R.hasRanges ? x(row.q025) : Math.min(zero, point);
+    const end = R.hasRanges ? x(row.q975) : Math.max(zero, point);
+    return `<div class="estimate ${!R.tie && i === R.pBest ? 'top' : ''}">
+      <div class="estat"><span>${esc(S.options[i].label)}</span><b>${money(value)}</b>${R.hasRanges ? `<span>${pct(row.pBest)}</span>` : ''}</div>
+      <div class="scale" aria-hidden="true"><i style="left:${zero}%"></i><span style="left:${start}%;width:${end - start}%"></span><b style="left:${point}%"></b></div>
+      ${R.hasRanges ? `<span class="sr-only">Middle 95% from ${money(row.q025)} to ${money(row.q975)}</span>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="estat headings"><span>Option</span><span>Expected value</span>${R.hasRanges ? '<span>Best in</span>' : ''}</div>
+    ${lines}
+    <div class="axis">${min === max ? '<span>0</span>' : `<span>${money(min,true)}</span>${zero > 30 && zero < 70 ? `<span style="left:${zero}%">0</span>` : ''}<span>${money(max,true)}</span>`}</div>
+    <p class="chart-note">Dots show expected values at your likely inputs. Higher is better. ${R.hasRanges ? 'Lines span the middle 95% of simulations. “Best in” shows how often each option ranks first.' : 'Add ranges to test uncertainty.'}</p>
+    ${R.hasRanges ? `<details id="ranges"><summary>Simulation averages and intervals</summary>
+      ${R.order.map(i => `<p><b>${esc(S.options[i].label)}</b><br>Average ${money(rows[i].mean)} · Middle 95% from ${money(rows[i].q025)} to ${money(rows[i].q975)}</p>`).join('')}
+      <p>These are expected values under different assumptions. A single outcome can fall outside this interval.</p></details>` : ''}`;
 }
-function barsSVG() {
-  const K = S.options.length, W = 340, rowH = 44, pl = 8, top = R.hasRanges ? 20 : 4, yA = top + K * rowH, H = yA + 16; const vals = R.point.vals, s = R.sum;
-  const all = vals.concat(R.hasRanges ? s.opts.flatMap(o => [o.q025, o.q975]) : []); let a = Math.min(0, ...all), b = Math.max(0, ...all); const flat = a === b, pad = (b - a) * .04 || 1; a -= pad; b += pad;
-  const X = v => pl + (v - a) / (b - a) * (W - pl * 2), xBest = W - pl, xVal = R.hasRanges ? W - 64 : W - pl, maxL = R.hasRanges ? 26 : 34;
-  const rows = R.order.map((i, r) => { const best = i === R.pBest && !R.tie, lab = S.options[i].label, cw = best ? 8 : 7.4;
-    const t = { lab: lab.length > maxL ? lab.slice(0, maxL - 1) + '…' : lab, val: money(vals[i]), bi: R.hasRanges ? pct(s.opts[i].pBest) : '' };
-    // roughly where this row's text sits, generous on width, so the vertical lines can step around it
-    const spans = [[pl, pl + t.lab.length * cw], [xVal - t.val.length * cw, xVal]].concat(t.bi ? [[xBest - t.bi.length * cw, xBest]] : []);
-    return Object.assign(t, { i, y: top + r * rowH, best, spans }); });
-  // a vertical line from the first bar down to the scale, broken only where it would run through a row's text
-  const vline = (x, attrs) => { let y0 = top + 17, out = ''; const seg = y1 => `<line x1="${x}" x2="${x}" y1="${y0}" y2="${y1}" ${attrs}/>`;
-    rows.forEach((w, r) => { if (r && w.spans.some(([l, h]) => x > l - 4 && x < h + 4)) { out += seg(w.y + 1); y0 = w.y + 17; } });
-    return out + seg(yA); };
-  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Value of each option${R.hasRanges ? ' and how often it comes out best' : ''}" style="font-family:var(--font-b);font-size:13px">`;
-  if (R.hasRanges) g += `<text x="${xVal}" y="12" text-anchor="end" fill="var(--muted)" font-size="12">Likely value</text><text x="${xBest}" y="12" text-anchor="end" fill="var(--muted)" font-size="12">Best in</text>`;
-  // a value scale under the bars, so bars that grow left from zero read as costs rather than as floating shapes
-  (flat ? [0] : axisTicks(a, b)).forEach(t => { const x = X(t), anc = x < 30 ? 'start' : x > W - 30 ? 'end' : 'middle';
-    if (t) g += vline(x, 'stroke="var(--line2)"');
-    const lab = Math.abs(t) >= 1e6 ? (t < 0 ? '−' : '') + cur() + +(Math.abs(t) / 1e6).toFixed(2) + 'M' : money(t, true);
-    g += `<text x="${x}" y="${H - 2}" text-anchor="${anc}" fill="var(--muted)" font-size="12" class="num">${esc(lab)}</text>`; });
-  g += vline(X(0), 'stroke="var(--ink)" stroke-width="1.5"');
-  rows.forEach(({ i, y, best, lab, val, bi }) => { const v = vals[i];
-    g += `<text x="${pl}" y="${y + 13}" fill="var(--ink)" font-weight="${best ? 700 : 400}">${esc(lab)}</text>`;
-    g += `<text x="${xVal}" y="${y + 13}" text-anchor="end" fill="var(--ink)" font-weight="${best ? 700 : 400}" class="num">${esc(val)}</text>`;
-    if (R.hasRanges) g += `<text x="${xBest}" y="${y + 13}" text-anchor="end" fill="var(--ink)" font-weight="${best ? 700 : 400}" class="num">${bi}</text>`;
-    g += `<rect x="${Math.min(X(0), X(v))}" y="${y + 20}" width="${Math.abs(X(v) - X(0))}" height="12" fill="${best ? 'var(--marker)' : 'var(--line)'}"${best ? ' stroke="var(--marker-edge)"' : ''} rx="2"/>`;
-    if (R.hasRanges) { const o = s.opts[i]; g += `<line x1="${X(o.q025)}" x2="${X(o.q975)}" y1="${y + 26}" y2="${y + 26}" stroke="var(--ink)" stroke-width="1.3"/><line x1="${X(o.q025)}" x2="${X(o.q025)}" y1="${y + 22}" y2="${y + 30}" stroke="var(--ink)"/><line x1="${X(o.q975)}" x2="${X(o.q975)}" y1="${y + 22}" y2="${y + 30}" stroke="var(--ink)"/>`; } });
-  return g + '</svg>' + `<p class="chart-note">${R.hasRanges ? 'Bar: value at your likely numbers, drawn from zero (left of it is a net cost, right a net gain). Whisker: where the middle 95% of plausible worlds land. Best in: how often the option comes out on top.' : 'Bars are drawn from zero: left of it is a net cost, right a net gain. Add a range anywhere to see how sure this is.'}</p>`;
-}
-// head to head: challenger minus leader in each world; the leader's side is yellow, as everywhere else
 function histSVG(d, posLab, negLab) {
-  const lo = E.quantile(d, .005), hi = E.quantile(d, .995), a = Math.min(lo, 0), b = Math.max(hi, 0), nb = 36, w = (b - a) / nb || 1, cnt = new Array(nb).fill(0);
-  for (const v of d) { const i = Math.floor((v - a) / w); if (i >= 0 && i < nb) cnt[i]++; }
-  const W = 340, H = 132, base = 96, m = Math.max(...cnt) || 1, X = v => (v - a) / (b - a) * W;
-  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="How much better ${esc(posLab)} is than ${esc(negLab)} across plausible worlds" style="font-family:var(--font-b);font-size:12px">`;
-  cnt.forEach((c, i) => { const x0 = a + i * w, pos = x0 + w / 2 > 0; g += `<rect x="${X(x0) + .5}" y="${base - c / m * 76}" width="${Math.max(.5, X(x0 + w) - X(x0) - 1)}" height="${c / m * 76}" fill="${pos ? 'var(--muted)' : 'var(--marker)'}" opacity="${pos ? .55 : 1}"${pos ? '' : ' stroke="var(--marker-edge)" stroke-width=".6"'}/>`; });
-  g += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/><line x1="${X(0)}" x2="${X(0)}" y1="14" y2="${base + 4}" stroke="var(--ink)" stroke-width="1.5"/>`;
-  const cut = t => t.length > 20 ? t.slice(0, 19) + '…' : t;
-  g += `<text x="2" y="11" fill="var(--ink)">← ${esc(cut(negLab))} better</text><text x="${W - 2}" y="11" text-anchor="end" fill="var(--ink)">${esc(cut(posLab))} better →</text>`;
-  g += `<text x="2" y="${base + 16}" fill="var(--muted)">${esc(money(a, true))}</text><text x="${W - 2}" y="${base + 16}" text-anchor="end" fill="var(--muted)">${b > 0 ? '+' : ''}${esc(money(b, true))}</text>`;
-  if (X(0) > 40 && X(0) < W - 40) g += `<text x="${X(0)}" y="${base + 16}" text-anchor="middle" fill="var(--muted)">0</text>`;
-  g += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted)">difference in value per plausible world (middle 99%)</text>`;
-  return g + '</svg>';
+  const min = Math.min(...d), max = Math.max(...d);
+  if (min === max) return `<p>The difference is always ${money(min)}.</p>`;
+  const step = (Math.max(0,max) - Math.min(0,min)) / 32;
+  const split = Math.ceil(Math.max(0,-min) / step), n = split + Math.ceil(Math.max(0,max) / step);
+  const counts = Array(n).fill(0);
+  for (const v of d) counts[Math.min(n-1, Math.max(0, Math.floor(v / step) + split))]++;
+  const peak = Math.max(...counts);
+  return `<p>Difference in expected value (${esc(posLab)} minus ${esc(negLab)})</p>
+    <div class="hist" role="img" aria-label="Distribution of differences. The middle 95% runs from ${money(E.quantile(d,.025))} to ${money(E.quantile(d,.975))}.">
+    ${counts.map((c,i) => `<i style="height:${100*c/peak}%;background:var(--${i < split ? 'dec' : 'slate'})"></i>`).join('')}
+    <b style="left:${100*split/n}%"></b></div>
+    <div class="axis"><span>${money(-split*step,true)}</span>${split/n>.25 && split/n<.75 ? `<span style="left:${100*split/n}%">0</span>` : ''}<span>${money((n-split)*step,true)}</span></div>
+    <p class="chart-note">Taller bars mean more simulations. The middle 95% of differences runs from ${money(E.quantile(d,.025))} to ${money(E.quantile(d,.975))}.</p>`;
 }
 // who leads on the likely values, by how much, and how often across plausible worlds
 function leadLine(html) {
@@ -1121,16 +1505,16 @@ function leadLine(html) {
   const nm = i => html ? esc(S.options[i].label) : S.options[i].label, amt = x => html ? `<b class="num">${esc(money(x))}</b>` : money(x);
   const lead = html && !R.tie ? `<mark>${nm(k)}</mark>` : nm(k);
   let s = o2 == null ? `${lead} is the only option.`
-    : Math.round(v[k] - v[o2]) === 0 ? `${lead} and ${nm(o2)} are level on current numbers.`
-    : `${lead} leads on current numbers, ${amt(v[k] - v[o2])} ahead of ${nm(o2)}.`;
+    : R.tie ? `${R.order.filter(i => E.equal(v[i], v[k])).map(nm).join(" / ")} tie at ${amt(v[k])} in expected value.`
+    : `${lead} leads by expected value, ${amt(v[k] - v[o2])} ahead of ${nm(o2)}.`;
   if (R.hasRanges && o2 != null) {
     const pb = R.sum.opts[k].pBest;
-    let w = `It comes out best in ${pct(pb)} of 10,000 plausible worlds, so ${safety(pb)}.`; const sp = R.surprise;
-    if (sp) { const f = sp.driver; w += ` ${nm(sp.i)}, ${sp.last ? 'last' : 'behind'} on likely values, still comes out best in ${pct(sp.p)}` + (f ? `, mostly where ${html ? esc(R.M.meta[f.be.name].label) : R.M.meta[f.be.name].label} ${html ? esc(whereCond(f)) : whereCond(f)}.` : '.'); }
+    let w = `${R.tie ? "Compare the ranges before choosing." : "It ranks first in " + pct(pb) + " of " + R.sim.N.toLocaleString("en-GB") + " simulated scenarios, so " + safety(pb) + "."}${R.sum.ties ? " Ties split the credit equally." : ""}`; const sp = R.surprise;
+    if (sp && !R.tie) { const f = sp.driver; w += ` ${nm(sp.i)}, ${sp.last ? 'last' : 'behind'} on likely values, still comes out best in ${pct(sp.p)}` + (f ? `, mostly where ${html ? esc(R.M.meta[f.be.name].label) : R.M.meta[f.be.name].label} ${html ? esc(whereCond(f)) : whereCond(f)}.` : '.'); }
     s += (html ? '<span class="sub">' : ' ') + w + (html ? '</span>' : '');
     // the likely values and the average over the ranges can rank the options differently when a range leans to one side
     const mk = R.sum.bestIdx, m = R.sum.opts;
-    if (mk !== k && Math.round(m[mk].mean - m[k].mean) > 0) {
+    if (!R.tie && mk !== k && Math.round(m[mk].mean - m[k].mean) > 0) {
       const d = `Averaged over all the plausible worlds, though, ${nm(mk)} comes out ahead, by ${amt(m[mk].mean - m[k].mean)}. A range that leans to one side pulls the average away from the likely value, so treat this as a close call.`;
       s += html ? `<span class="sub warn-line">${d}</span>` : ' ' + d;
     }
@@ -1144,7 +1528,7 @@ function safety(pb) { const p = Math.round(pb * 100); return p >= 90 ? 'the lead
 function badWorldsLine(html) {
   const sim = R.sim; if (!sim || !sim.badWorlds) return '';
   const where = sim.badWhere ? `after “${html ? esc(sim.badWhere) : sim.badWhere}” ` : '';
-  return `In ${pct(sim.badWorlds / sim.N, sim.badWorlds / sim.N < 0.01 ? 1 : 0)} of the plausible worlds the chances ${where}don't add up to 100%, so those worlds are off. Narrow the ranges so the chances always fit, or leave one outcome empty to take the rest.`;
+  return `Excluded ${sim.badWorlds.toLocaleString('en-GB')} of ${sim.attempted.toLocaleString('en-GB')} simulations because chances ${where}were invalid. Results depend on the remaining cases. Check the ranges or leave one chance blank.`;
 }
 // Pauker-Kassirer band: the range of the signalled chance in which the diagnostic pays, at likely values
 function diagBand(html) {
@@ -1158,15 +1542,16 @@ function diagBand(html) {
 }
 function meetingNote() {
   const v = R.point.vals, out = [];
-  const t = String(S.title || '').trim(); out.push('Decision: ' + (/[.?!]$/.test(t) ? t : t + '.'));
+  const t = String(S.title || '').trim(); if (t) out.push('Decision: ' + (/[.?!]$/.test(t) ? t : t + '.'));
+  if (S.baseline) out.push('Compared with ' + S.baseline + (S.period ? ' over ' + S.period.replace(/^over\s+/i,'') : '') + '.');
   out.push('Options at our likely values: ' + R.order.map(i => `${S.options[i].label} ${money(v[i])}`).join('; ') + '.');
   out.push(leadLine(false));
-  const fl = flips().slice(0, 3); if (fl.length) out.push('What would change our mind:\n' + fl.map(f => `- If ${R.M.meta[f.be.name].label} ${flipCond(f, false)}, ${S.options[f.win].label} wins${f.inR ? ' (inside our range)' : ''}.`).join('\n'));
+  const fl = flips(); if (fl.length) out.push('What would change our mind:\n' + fl.map(f => `- If ${R.M.meta[f.be.name].label} ${flipCond(f, false)}, ${S.options[f.win].label} wins${f.inR ? ' (inside our range)' : ''}.`).join('\n'));
   if (R.hasRanges && R.evppi && R.evppi.length && Math.round(R.evppi[0].v) > 0) out.push(`Find out first: ${R.evppi[0].label} (worth at most ${money(R.evppi[0].v)} to pin down).`);
   if (R.diag && !R.diag.error && (S.diag || {}).on) out.push(`A diagnostic month is worth about ${money(R.diag.evsi)} and costs ${money(R.diag.cost)}: ${R.diag.changes && R.diag.evsi > R.diag.cost ? 'run it' : 'not worth running'}.` + (diagBand(false) ? ' ' + diagBand(false) : ''));
   const used = S.numbers.filter(n => n.name);
   const tagged = used.filter(n => n.evType || n.evStrength), untagged = used.filter(n => !n.evType && !n.evStrength);
-  const val = n => { const lo = constVal(n.low), hi = constVal(n.high), lk = constVal(n.likely); const f = x => fmtVar(n.name, x); return Number.isFinite(lo) && Number.isFinite(hi) ? `${f(lk)}, range ${f(lo)} to ${f(hi)}` : Number.isFinite(lk) ? f(lk) : `= ${n.likely}`; };
+  const val = n => { const lo = constVal(n.low), hi = constVal(n.high), lk = constVal(n.likely); const f = x => fmtVar(n.name, Number.isFinite(x) ? x : R.point.v[n.name]); return Number.isFinite(lo) && Number.isFinite(hi) ? `${f(lk)}, range ${f(lo)} to ${f(hi)}` : Number.isFinite(lk) ? f(lk) : `= ${n.likely}`; };
   if (used.length) out.push('What the numbers rest on:\n' + tagged.map(n => `- ${numLabel(n)}: ${val(n)} (${evLabel(n)})`).join('\n') + (untagged.length ? (tagged.length ? '\n' : '') + `- Not tagged: ${untagged.map(numLabel).join(', ')}` : ''));
   const flagged = used.filter(n => evidenceHint(n)); if (flagged.length) out.push('Worth a second look (weak evidence but a tight or certain number): ' + flagged.map(numLabel).join(', ') + '.');
   out.push('Options are compared at our likely values; the plausible worlds show how that holds up across our ranges. Each switch point moves one number on its own, with the others at their likely values. No attitude to risk (averages only) and no discounting. Ranges are treated as independent. Evidence tags are a record and do not change any number.');
@@ -1191,6 +1576,13 @@ function applySide() { const h = !!S.sideHidden; $('.wrap').classList.toggle('si
 function paintSide() {
   const mb = $('#mini-best'); if (mb) mb.textContent = R && R.ok && R.tie ? 'none (level)' : R && R.ok && S.options[R.pBest] ? S.options[R.pBest].label : '…';
   announce();
+  const running = $('#running');
+  running.textContent = isEmpty() || unnamed() ? 'Name each option to compare' : !R.ok ? 'Results paused · Check inputs' :
+    R.tie ? 'Equal expected values at the top' : S.options.length < 2 ? 'Add an option to compare' :
+    `${S.options[R.pBest].label} leads by ${money(R.point.vals[R.pBest] - R.point.vals[R.order[1]])}`;
+  running.classList.toggle('bad-text', !R.ok);
+  const inactive = isEmpty() || unnamed() || !R.ok;
+  $('#deep').hidden = $('#notebox').hidden = inactive;
   if (isEmpty()) {
     if (mb) mb.textContent = '…';
     $('#v-head').innerHTML = `<p class="lead-line">Name your options to start.</p><p class="muted">Type them on the cards, with what each costs or brings. Not sure where to start? <button class="linkish" data-wiz="open">Build it with me</button> asks one question at a time.</p>`;
@@ -1211,11 +1603,21 @@ function paintSide() {
     const nt = $('#v-note'); if (nt) nt.value = 'No note while the tree has a problem: fix it and the note comes back.'; // never leave an old verdict to copy
     return;
   }
-  const v = R.point.vals, k = R.pBest, o2 = R.order[1];
   $('#v-head').innerHTML = `<p class="lead-line">${leadLine(true)}</p>`;
-  const fl = flips().slice(0, 3);
-  $('#v-flip').innerHTML = `<h3>What would change your mind?</h3>` + (fl.length ? `<ol>${fl.map(f => `<li>If <b>${esc(R.M.meta[f.be.name].label)}</b> ${flipCond(f, true)}, <b>${esc(S.options[f.win].label)}</b> wins.${f.inR ? ' <span class="tag">inside your range</span>' : ''}</li>`).join('')}</ol><p class="chart-note">Each number is moved on its own, with the others at their likely values.</p>` :R.be.list.length ? '<p>No single number flips this, even over a wide sweep.</p>' : '<p class="muted">Nothing to test yet. Switch points are worked out for shared numbers and ranges: add one under Shared numbers, or type a range such as <b>-20k to -5k</b> into the tree.</p>');
-  $('#v-bars').innerHTML = `<h3>Each option</h3>` + barsSVG();
+  const fl = flips();
+  const renderFlip = f => {
+    const m = R.M.meta[f.be.name];
+    const dest = m.row ? `#r-${m.row} [data-f="likely"]` : `#c-${m.node} [data-f="${m.field}"]`;
+    return `<li>If <button class="linkish" data-jump="${dest.replaceAll('"', '&quot;')}">${esc(m.label)}</button> ${flipCond(f,true)}, <b>${esc(S.options[f.win].label)}</b> takes the lead.${f.inR ? ' <span class="tag">Inside range</span>' : ''}</li>`;
+  };
+  $('#v-flip').innerHTML = `<h3>What would change your mind?</h3>` + (fl.length ?
+    `<p class="chart-note">Change one estimate at a time, keeping the others at their likely values. Select an estimate to edit it.</p><ol>${fl.slice(0,3).map(renderFlip).join('')}</ol>` +
+    (fl.length > 3 ? `<details><summary>${fl.length-3} more switch points</summary><ol start="4">${fl.slice(3).map(renderFlip).join('')}</ol></details>` : '') :
+    R.tie ? '<p>Change an input to see which option pulls ahead.</p>' : R.be.list.length ? '<p>No change in the lead within the values tested.</p>' :
+    '<p>Add a shared number or a range such as <b>−20k to −5k</b> to test what could change the choice.</p>');
+  const expanded = $('#ranges')?.open;
+  $('#v-bars').innerHTML = comparison();
+  if (expanded && $('#ranges')) $('#ranges').open = true;
   // deeper
   if (R.hasRanges && R.pair) {
     paintWorlds();
@@ -1225,15 +1627,15 @@ function paintSide() {
         ? `<p>No single number is worth pinning down on its own. Knowing every number exactly would be worth at most <b>${esc(money(R.sum.evpi))}</b>.</p>`
         : `<p>Nothing, before deciding: even knowing every number exactly would not change the choice enough to be worth anything.</p>`)
       : `<p>${matters.length > 1 ? 'Pin these down first, most valuable at the top:' : `Find out first: <b>${esc(matters[0].label)}</b>, worth at most <b class="num">${esc(money(matters[0].v))}</b>.`}</p>
-      ${matters.length > 1 ? `<ol class="voi">${matters.map(x => `<li><span>${esc(x.label)}<i style="width:${Math.max(1, 100 * x.v / matters[0].v)}%"></i></span><span class="num">at most <b>${esc(money(x.v))}</b></span></li>`).join('')}</ol>` : ''}
+      ${matters.length > 1 ? `<ol class="voi">${matters.map(x => `<li><span>${esc(x.label)}<i style="width:${100 * x.v / matters[0].v}%"></i></span><span class="num">at most <b>${esc(money(x.v))}</b></span></li>`).join('')}</ol>` : ''}
       ${idle.length ? `<p class="muted">Would not change the choice on its own: ${idle.map(x => esc(x.label)).join(', ')}.</p>` : ''}
       <p class="muted">Each figure is the most that knowing that number exactly could be worth: a ceiling, not the value of a real study. If finding out costs more, don't. Knowing every number exactly: at most ${esc(money(R.sum.evpi))}.</p>`);
   } else { $('#v-worlds').innerHTML = '<p class="muted">Type a range such as <b>25k–37k</b> or <b>20–45% ~30%</b> into any field to see how often the answer holds and what is worth finding out.</p>'; $('#v-voi').innerHTML = ''; }
   const nt = $('#v-note'); if (nt) nt.value = meetingNote();
   const dv = $('#v-diag'); const d = S.diag || {};
-  if (dv) { if (!d.on) dv.innerHTML = ''; else if (!R.diag) dv.innerHTML = '<p class="muted">Pick a chance, and an accuracy between 50% and 100%.</p>'; else if (R.diag.error) dv.innerHTML = `<p class="bad-text">${esc(R.diag.error)}</p>`; else { const r = R.diag, net = r.evsi - r.cost;
-    dv.innerHTML = `<div class="kp"><div><b>${pct(r.postPos)}</b><span>chance after a good month → ${esc(S.options[r.pos.bestIdx].label)}</span></div><div><b>${pct(r.postNeg)}</b><span>after a bad month → ${esc(S.options[r.neg.bestIdx].label)}</span></div><div><b class="num">${esc(money(r.evsi))}</b><span>what the month is worth</span></div><div><b class="num">${esc(money(r.cost))}</b><span>what it costs</span></div></div>
-    <p class="note">${!r.changes ? 'Whatever it shows, you would do the same thing, so as information it is worth nothing.' : net > 0 ? `Run it: it pays by ${esc(money(net))}.` : `It could change the decision, but not often enough to cover its cost. Decide now or find a sharper test.`} ${diagBand(true)}</p>`; } }
+  if (dv) { if (!d.on) dv.innerHTML = ''; else if (!R.diag) dv.innerHTML = '<p class="muted">Select a chance, enter a cost and set accuracy between 50% and 100%.</p>'; else if (R.diag.error) dv.innerHTML = `<p class="bad-text">${esc(R.diag.error)}</p>`; else { const r = R.diag, net = r.evsi - r.cost;
+    dv.innerHTML = `<p>Updated chances use your likely inputs. Values and choices average across simulations.</p><div class="kp"><div><b>${pct(r.postPos)}</b><span>chance after a good month → ${r.pos.P ? esc(S.options[r.pos.bestIdx].label) : "Impossible signal"}</span></div><div><b>${pct(r.postNeg)}</b><span>after a bad month → ${r.neg.P ? esc(S.options[r.neg.bestIdx].label) : "Impossible signal"}</span></div><div><b class="num">${esc(money(r.evsi))}</b><span>what the month is worth</span></div><div><b class="num">${esc(money(r.cost))}</b><span>what it costs</span></div></div>
+    <p class="note">${!r.changes ? 'Whatever it shows, you would do the same thing, so as information it is worth nothing.' : net > 0 ? `Run it: it pays by ${esc(money(net))}.` : `It could change the decision, but not often enough to cover its cost. Decide now or find a sharper test.`} ${diagBand(true) ? "At likely inputs, " + diagBand(true).replace(/^It/, "it").replace(/^At these values /, "") : ""}</p>`; } }
 }
 // the leader against one challenger, picked in the dropdown; the option marked "beats it most often" is the default
 function paintWorlds() {
@@ -1242,10 +1644,29 @@ function paintWorlds() {
   // picking the default stores nothing, so the default keeps tracking the numbers as they change
   const pick = others ? `<p><label>Compare <b>${esc(A)}</b> with <select id="vs">${R.order.slice(1).map(i => `<option value="${i === p.threat ? '' : esc(S.options[i].id)}" ${i === p.b ? 'selected' : ''}>${esc(S.options[i].label)}${i === p.threat ? ' (beats it most often)' : ''}</option>`).join('')}</select></label></p>` : '';
   const why = others && p.b === p.threat && p.b !== R.order[1] ? ` That is more often than <b>${esc(S.options[R.order[1]].label)}</b> manages, though ${esc(S.options[R.order[1]].label)} is closer on likely values.` : '';
-  $('#v-worlds').innerHTML = `<h3>Head to head</h3>${pick}<p>${others ? 'Leaving the other options aside, ' : ''}<b>${esc(B)}</b> beats <b>${esc(A)}</b> in <b>${pct(p.pB)}</b> of plausible worlds.${why}${others && pct(pb) !== pct(p.pB) ? ` That is more than its ${pct(pb)} “best in” above, which counts only the worlds where it beats every option.` : ''}</p>${histSVG(p.d, B, A)}`;
+  $('#v-worlds').innerHTML = `<h3>Head to head</h3>${pick}<p>${others ? 'Leaving the other options aside, ' : ''}<b>${esc(B)}</b> beats <b>${esc(A)}</b> in <b>${pct(p.pB)}</b> of plausible worlds.${why}${others && pb < p.pB && pct(pb) !== pct(p.pB) ? ` That is more than its ${pct(pb)} “best in” above, which includes all options and splits ties.` : ''}</p>${histSVG(p.d, B, A)}`;
   if (focused) $('#vs').focus(); // the dropdown is redrawn on every change; keep keyboard users where they were
 }
-function refresh(ms = 220) { clearTimeout(refresh.t); refresh.t = setTimeout(() => { compute(); paintTree(); paintNumbers(); if (!$('#dg-name') || $('#dg-name').options.length !== Object.values(R.M.meta).filter(m => m.isProb).length) { const open = $('#deep') && $('#deep').open; S.deepOpen = open; if ($('#notebox')) S.noteOpen = $('#notebox').open; const f = document.activeElement && document.activeElement.id; renderSideShell(); if (f && $('#' + f)) $('#' + f).focus(); } paintSide(); store.set(snapshot()); }, ms); }
+function refresh(ms = 160) {
+  store.set(snapshot());
+  clearTimeout(refresh.t);
+  refresh.t = setTimeout(() => {
+    compute();
+    lesson();
+    paintTree();
+    paintNumbers();
+    const displayed = Array.from($('#dg-name').options, o => [o.value, o.textContent]);
+    if (JSON.stringify(displayed) !== JSON.stringify(diagnosticInputs())) {
+      S.deepOpen = $('#deep').open;
+      S.noteOpen = $('#notebox').open;
+      const focus = document.activeElement?.id;
+      renderSideShell();
+      if (focus) document.getElementById(focus)?.focus();
+    }
+    paintSide();
+    store.set(snapshot());
+  }, ms);
+}
 
 // ---------- tree helpers ----------
 function find(id, arr = S.options, parent = null) { for (const n of arr) { if (n.id === id) return { n, arr, parent }; const r = find(id, n.branches || [], n); if (r) return r; } return null; }
@@ -1255,9 +1676,10 @@ function toast(msg, undo) { const t = $('#toast'); t.innerHTML = esc(msg) + (und
 // ---------- events ----------
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'title') { if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); S.title = t.value; sizeTitle(); store.set(snapshot()); return; }
+  if (t.dataset.f !== 'name') saveEdit(t);
+  if (t.id === 'title') { if (/\n/.test(t.value)) t.value = t.value.replace(/\s*\n\s*/g, ' '); S.title = t.value; sizeTitle(); refresh(0); return; }
   if (t.dataset.id) { fit(t); layout(); const r = find(t.dataset.id); if (r) { r.n[t.dataset.f] = t.value; if (t.dataset.f !== 'label') refresh(); else { store.set(snapshot()); refresh(400); } } return; }
-  if (t.dataset.num && t.dataset.f !== 'name') { const v = S.numbers.find(x => x.id === t.dataset.num); v[t.dataset.f] = t.value; refresh(t.tagName === 'SELECT' ? 0 : undefined); return; }
+  if (t.dataset.num && t.dataset.f !== 'name') { fit(t); const v = S.numbers.find(x => x.id === t.dataset.num); v[t.dataset.f] = t.value; refresh(t.tagName === 'SELECT' ? 0 : undefined); return; }
   if (t.id === 'seed') { const ok = /^\d{1,9}$/.test(t.value.trim()); t.classList.toggle('bad', !ok); if (ok) { S.seed = +t.value.trim(); refresh(); } return; }
   if (t.id === 'dg-acc' || t.id === 'dg-cost') { S.diag = Object.assign(S.diag || {}, { acc: $('#dg-acc').value, cost: $('#dg-cost').value }); refresh(); }
 });
@@ -1267,8 +1689,8 @@ document.addEventListener('change', e => {
     const v = S.numbers.find(x => x.id === t.dataset.num); const nn = t.value.trim().replace(/\s+/g, '_'); const old = t.dataset.old;
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(nn)) { toast('Names need letters, digits or _ and no spaces'); t.value = old; return; }
     if (S.numbers.some(x => x !== v && x.name === nn)) { toast('That name is taken'); t.value = old; return; }
-    v.name = nn; t.value = nn; t.dataset.old = nn;
-    if (old && old !== nn) { const re = new RegExp('\\b' + old + '\\b', 'g'); const w = n => { n.value = String(n.value || '').replace(re, nn); n.prob = String(n.prob || '').replace(re, nn); (n.branches || []).forEach(w); }; S.options.forEach(w); S.numbers.forEach(x => x.likely = String(x.likely).replace(re, nn)); if (S.diag && S.diag.name === old) S.diag.name = nn; renderTree(); toast(`Renamed ${old} to ${nn} everywhere`); }
+    saveEdit(t); v.name = nn; t.value = nn; t.dataset.old = nn;
+    if (old && old !== nn) { const re = new RegExp('\\b' + old + '\\b', 'g'); const w = n => { n.value = String(n.value || '').replace(re, nn); n.prob = String(n.prob || '').replace(re, nn); (n.branches || []).forEach(w); }; S.options.forEach(w); S.numbers.forEach(x => x.likely = String(x.likely).replace(re, nn)); if (S.diag && S.diag.name === old) S.diag.name = nn; if (S.diag?.cost) S.diag.cost = S.diag.cost.replace(re, nn); renderTree(); renderNumbers(); renderSideShell(); toast(`Renamed ${old} to ${nn} everywhere`); }
     refresh(0); return;
   }
   if (t.id === 'curr') { S.cur = t.value; refresh(0); return; }
@@ -1277,8 +1699,15 @@ document.addEventListener('change', e => {
   // the draws don't change, so only the head to head is redone
   if (t.id === 'vs') { if (t.value) S.vsId = t.value; else delete S.vsId; if (R.ok && R.pair) { R.pair = pickPair(); paintWorlds(); } store.set(snapshot()); }
 });
-document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('.fields input')) { fit(e.target); layout(); } });
-document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('.fields input')) setTimeout(() => { fit(e.target); layout(); }, 0); });
+document.addEventListener('focusin', e => { if (e.target.matches?.('.card .nm')) {
+  const t = e.target; fit(t);
+  const expanded = document.createElement('span');
+  expanded.className = 'expanded'; expanded.setAttribute('aria-hidden', 'true');
+  const update = () => expanded.textContent = t.scrollWidth > t.clientWidth ? t.value : '';
+  t.closest('.card').append(expanded); update(); t.addEventListener('input', update);
+  t.addEventListener('blur', () => { expanded.remove(); t.removeEventListener('input',update); }, {once:true});
+} });
+document.addEventListener('focusout', e => { if (e.target.matches && e.target.matches('.fields textarea')) setTimeout(() => { fit(e.target); layout(); }, 0); });
 document.addEventListener('toggle', e => { const id = e.target.id; if (id === 'deep') S.deepOpen = e.target.open; else if (id === 'notebox') S.noteOpen = e.target.open; else if (id === 'why') S.whyOpen = e.target.open; else return; store.set(snapshot()); }, true);
 document.addEventListener('keydown', e => {
   const t = e.target; if (e.key === 'Enter' && t.id === 'title') { e.preventDefault(); return; }
@@ -1286,6 +1715,7 @@ document.addEventListener('keydown', e => {
   const r = find(t.dataset.id); if (!r) return; remember();
   // Enter on a name adds a sibling right after it: fast way to list options or outcomes
   const isOpt = r.arr === S.options; const nb = isOpt ? Op('', '0') : Br('', '', '0'); const idx = r.arr.indexOf(r.n);
+  if (!isOpt && r.arr.some(c => !c.prob.trim() || c.prob.trim().toLowerCase() === 'rest')) nb.prob = '0%';
   if (!isOpt && String(r.n.prob || '').trim() === '') { r.arr.splice(idx, 0, nb); } else r.arr.splice(idx + 1, 0, nb);
   renderTree(); refresh(0); focusSoon(`.nm[data-id="${nb.id}"]`);
 });
@@ -1293,23 +1723,43 @@ document.addEventListener('keydown', e => {
 function restAt(id) { const f = ns => { for (const n of ns || []) { if (n.id === id) return n.prob; const r = f(n.children); if (r != null) return r; } return null; }; const p = R && R.ptree ? f(R.ptree) : null; return p == null ? NaN : p; }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); $$('.jx.armed').forEach(j => j !== b && j.classList.remove('armed')); if (!b) return; const d = b.dataset;
-  if (d.start) { remember(); const key = d.start; S = fresh(key, cur(), S.seed == null ? SEED : S.seed); renderAll(); treeZoom.auto(); toast(key === 'sam' ? 'Loaded the example' : 'Started a blank tree', true); if (key === 'blank') focusSoon('#title', true); return; }
-  if (b.id === 'undo' && undoSnap) { S = JSON.parse(undoSnap); undoSnap = null; renderAll(); $('#toast').classList.remove('on'); return; }
+  if (d.jump) {
+    const field = $(d.jump);
+    field.focus({preventScroll:true}); field.select(); field.scrollIntoView({block:'center', inline:'center'}); return;
+  }
+  if (d.start) {
+    remember(); S = fresh(d.start, b.id === 'open-sam' ? '$' : cur(), S.seed ?? SEED);
+    if (b.id === 'open-sam') S.numbers[0].likely = $('#chance').value + '%';
+    showWorkspace(); renderAll(); treeZoom.auto();
+    if (d.start === 'blank') focusSoon('#title', true);
+    return;
+  }
+  if ((b.id === 'undo' || b.id === 'undo-edit') && undoSnap) {
+    S = JSON.parse(undoSnap); undoSnap = null; $('#undo-edit').disabled = true;
+    renderAll(); treeZoom.auto(); $('#toast').classList.remove('on'); return;
+  }
   if (d.addopt) { remember(); const o = Op('', '0'); S.options.push(o); renderTree(); refresh(0); focusSoon(`.nm[data-id="${o.id}"]`); return; }
   if (d.split) { remember(); const r = find(d.split); const n = r.n; n.branches = n.branches || []; let focusId;
     if (!n.branches.length) { const a = Br('', '50%', '0'), c = Br('', '', '0'); n.branches.push(a, c); focusId = a.id; }
     // with an outcome taking the rest, the new one goes just before it and takes up to 10% of what is left;
     // without one, the new one takes the rest. Either way a group that adds up now still does after the click.
-    else { const ri = n.branches.findIndex(x => String(x.prob || '').trim() === ''); let p = '';
+    else { const ri = n.branches.findIndex(x => !x.prob.trim() || x.prob.trim().toLowerCase() === 'rest'); let p = '';
       if (ri >= 0) { const rest = restAt(n.branches[ri].id); p = Math.floor(Math.min(0.1, Number.isFinite(rest) ? rest : 0.1) * 100 + 1e-9) + '%'; }
       const nb = Br('', p, '0'); n.branches.splice(ri >= 0 ? ri : n.branches.length, 0, nb); focusId = nb.id; }
     renderTree(); refresh(0); focusSoon(`.nm[data-id="${focusId}"]`); return; }
   // the chance circle removes its whole group, and anything below it; Undo brings it back.
   // Without hover (touch), the first tap shows the ✕ and the second removes.
-  if (d.clear && matchMedia('(hover:none)').matches && !b.classList.contains('armed')) { b.classList.add('armed'); return; }
+  if (d.clear && e.detail !== 0 && (matchMedia('(hover:none)').matches || stacked()) && !b.classList.contains('armed')) { b.classList.add('armed'); return; }
   if (d.clear) { const n = find(d.clear).n; const cnt = ns => (ns || []).reduce((s, x) => s + 1 + cnt(x.branches), 0); const k = cnt(n.branches); remember(); n.branches = []; renderTree(); refresh(0); toast(`Removed ${k} outcome${k === 1 ? '' : 's'} from “${n.label || 'branch'}”`, true); return; }
   if (d.del) { const r = find(d.del); if (r.arr === S.options && S.options.length <= 1) { toast('A decision needs at least one option'); return; } remember(); r.arr.splice(r.arr.indexOf(r.n), 1); renderTree(); refresh(0); toast('Deleted “' + (r.n.label || 'branch') + '”', true); return; }
-  if (b.id === 'copy-note') { const ta = $('#v-note'); const txt = ta.value; const ok = () => toast('Meeting note copied'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, () => { ta.select(); document.execCommand('copy'); ok(); }); else { ta.select(); document.execCommand('copy'); ok(); } return; }
+  if (b.id === 'copy-note') {
+    const ta = $('#v-note');
+    const ok = () => toast('Meeting note copied');
+    const fallback = () => { ta.select(); if (document.execCommand('copy')) ok(); else toast('Note selected. Use Copy on your device.'); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(ta.value).then(ok, fallback);
+    else fallback();
+    return;
+  }
   if (d.side) { S.sideHidden = d.side === 'hide'; applySide(); layout(); store.set(snapshot()); const f = S.sideHidden ? $('.side-mini') : $('.side-hide'); f && f.focus(); return; }
   if (d.addnum) { remember(); let i = S.numbers.length + 1, nm = 'number_' + i; while (S.numbers.some(x => x.name === nm)) nm = 'number_' + (++i); const v = Nm(nm, '0'); S.numbers.push(v); renderNumbers(); refresh(0); focusSoon(`[data-num="${v.id}"][data-f="name"]`, true); return; }
   if (d.delnum) { remember(); const v = S.numbers.find(x => x.id === d.delnum); S.numbers = S.numbers.filter(x => x !== v); renderNumbers(); refresh(0); toast('Deleted ' + v.name, true); return; }
@@ -1320,7 +1770,7 @@ document.addEventListener('click', e => {
   document.addEventListener('pointerdown', e => { const c = cv(); if (!c || !c.contains(e.target) || e.pointerType !== 'mouse' || e.button !== 0) return; if (e.target.closest('input,button,select,textarea,label')) return; drag = { x: e.clientX, y: e.clientY, sl: c.scrollLeft, sy: window.scrollY, moved: false }; c.classList.add('grabbing'); e.preventDefault(); });
   document.addEventListener('pointermove', e => { if (!drag) return; const c = cv(); const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; c.scrollLeft = drag.sl - dx; window.scrollTo(window.scrollX, drag.sy - dy); });
   const end = () => { if (!drag) return; drag = null; const c = cv(); c && c.classList.remove('grabbing'); };
-  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end); window.addEventListener('resize', () => { layout(); sizeTitle(); }); })();
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end); window.addEventListener('resize', () => { fitAll(); layout(); sizeTitle(); }); })();
 
 // ---------- zoom ----------
 const treeZoom = (() => { const ZK = 'foldback2:zoom', MIN = 0.4, MAX = 1, STEP = 0.1; const cv = () => $('#canvas');
@@ -1331,7 +1781,7 @@ const treeZoom = (() => { const ZK = 'foldback2:zoom', MIN = 0.4, MAX = 1, STEP 
     nz = clamp(nz); const c = cv(); if (!c) return; const inner = $('#tree-inner');
     const r = c.getBoundingClientRect(), ax = cx == null ? r.width / 2 : cx - r.left, ay = cy == null ? 0 : Math.max(0, cy - (inner ? inner.getBoundingClientRect().top : r.top));
     const x = (c.scrollLeft + ax) / z, f = nz / z; z = nz;
-    c.style.setProperty('--z', z); layout(); c.scrollLeft = x * z - ax; if (f !== 1 && ay) window.scrollBy(0, ay * (f - 1));
+    c.style.setProperty('--z', z); fitAll(); layout(); c.scrollLeft = x * z - ax; if (f !== 1 && ay) window.scrollBy(0, ay * (f - 1));
     $('#zpct').textContent = Math.round(z * 100) + '%';
     $('[data-zoom="out"]').disabled = z <= MIN; $('[data-zoom="in"]').disabled = z >= MAX; $('[data-zoom="reset"]').disabled = z === 1;
     if (save) { saved = z !== 1; try { saved ? localStorage.setItem(ZK, z) : localStorage.removeItem(ZK); } catch (e) { } }
@@ -1345,11 +1795,11 @@ const treeZoom = (() => { const ZK = 'foldback2:zoom', MIN = 0.4, MAX = 1, STEP 
   }
   function fit() { set(fitZoom(), null, null, false); cv().scrollLeft = 0; saved = false; try { localStorage.removeItem(ZK); } catch (e) { } }
   // on load, fit a tree that is a little too wide, but never below 85%, where the text gets too small to read; not on phones
-  function auto() { if (saved) { set(z, null, null, false); return; } const f = fitZoom(); set(window.innerWidth >= 700 ? Math.max(0.85, f) : 1, null, null, false); cv().scrollLeft = 0; }
+  function auto() { if (stacked()) return; if (saved) { set(z, null, null, false); return; } const f = fitZoom(); set(window.innerWidth >= 700 ? Math.max(0.85, f) : 1, null, null, false); cv().scrollLeft = 0; }
   document.addEventListener('click', e => { const b = e.target.closest('[data-zoom]'); if (!b) return; const a = b.dataset.zoom;
     if (a === 'reset') { set(1); cv().scrollLeft = 0; } else if (a === 'fit') fit(); else set(z + (a === 'in' ? STEP : -STEP)); });
   // Ctrl/Cmd + wheel (and trackpad pinch, which arrives as ctrl + wheel) zooms the tree; plain wheel still scrolls the page
-  document.addEventListener('wheel', e => { const c = cv(); if (!(e.ctrlKey || e.metaKey) || !c || !c.contains(e.target)) return; e.preventDefault();
+  document.addEventListener('wheel', e => { const c = cv(); if (stacked() || !(e.ctrlKey || e.metaKey) || !c || !c.contains(e.target)) return; e.preventDefault();
     set(z * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.002)), e.clientX, e.clientY); }, { passive: false });
   return { auto };
 })();
@@ -1357,7 +1807,7 @@ const treeZoom = (() => { const ZK = 'foldback2:zoom', MIN = 0.4, MAX = 1, STEP 
 // ---------- theme ----------
 function themeMode() { try { const t = localStorage.getItem('foldback2:theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
 function applyTheme(mode) {
-  const r = document.documentElement; if (mode === 'auto') delete r.dataset.theme; else r.dataset.theme = mode;
+  const r = document.documentElement; r.dataset.theme = mode === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
   try { mode === 'auto' ? localStorage.removeItem('foldback2:theme') : localStorage.setItem('foldback2:theme', mode); } catch (e) { }
   $$('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === mode)));
 }
@@ -1368,17 +1818,105 @@ const help = $('#help');
 document.addEventListener('click', e => { const b = e.target.closest('[data-help]'); if (!b) return; if (b.dataset.help === 'open') help.showModal(); else help.close(); });
 help.addEventListener('click', e => { if (e.target === help) help.close(); }); // click on the backdrop
 
-// ---------- welcome ----------
-// Shown when the tab has no tree yet, so each visit starts with a choice instead of a full worked example, and a
-// reload mid-work never brings it back. Behind it is a clean workspace; the example loads only when chosen.
-const welcome = $('#welcome');
-welcome.addEventListener('click', e => { if (e.target === welcome) welcome.close(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-welcome]'); if (!b) return; const a = b.dataset.welcome; welcome.close();
-  if (a === 'build') $('[data-wiz="open"]').click();
-  else if (a === 'demo') $('.hint [data-demo="open"]').click();
-  else if (a === 'help') help.showModal();
-  else if (a === 'blank') $('[data-start="blank"]').click();
-  else if (a === 'example') { $('.starts [data-start="sam"]').click(); toast('This is a worked example. Change any number and watch the answer on the right.'); } });
+// ---------- Start screen and editable example ----------
+function showWorkspace() {
+  $('#welcome').hidden = true;
+  $('#workspace').hidden = false;
+  window.scrollTo(0, 0);
+  $('#home').focus({preventScroll:true});
+}
+function showStart(resume) {
+  $('#welcome').hidden = false;
+  $('#workspace').hidden = true;
+  $('#resume').hidden = !resume;
+  $('#toast').classList.remove('on');
+  window.scrollTo(0, 0);
+  if (resume) { $('#resume').focus(); $('#chance').value = '30'; preview(); }
+}
+$('#home').onclick = () => showStart(true);
+$('#resume').onclick = () => { showWorkspace(); layout(); sizeTitle(); };
+function preview() {
+  const p = +$('#chance').value, coach = -13000 - (100 - p) * 300, gap = coach + 30000;
+  $('#chanceOut').textContent = p + '%';
+  $('#chance').setAttribute('aria-valuetext', p + '%');
+  $('#coach b').textContent = '−$' + (-coach).toLocaleString('en-GB');
+  $('#coach').classList.toggle('winner', gap > 0);
+  $('#exit').classList.toggle('winner', gap < 0);
+  $('#try-hint').innerHTML = `<b>${gap > 0 ? 'Coaching' : 'Exit now'} leads by $${Math.abs(gap).toLocaleString('en-GB')}.</b> Try ${gap > 0 ? '30%' : '45%'} to see the choice change.`;
+}
+$('#chance').oninput = preview;
+preview();
+function lesson() {
+  const x = S.numbers.find(x => x.name === 'chance_coaching_works');
+  const coaching = S.options[1];
+  const visible = S.tpl === 'sam' && !S.dismissed && x && coaching?.branches.length === 2 && coaching.branches[0].prob === x.name;
+  $('#lesson').hidden = !visible;
+  if (!visible) return;
+  const n = R.ptree[1];
+  const upfront = n.value < 0 ? `costs ${money(-n.value)}` : `adds ${money(n.value)}`;
+  $('#lesson-body').textContent = !R.ok ? 'Check the highlighted inputs below.' :
+    `“${coaching.label}” ${upfront} up front. Weight the two paths by their chances. ${fmtIn(n.children[0].prob,true)} × ${money(n.children[0].cum + n.children[0].ev - n.children[0].value)} + ${fmtIn(n.children[1].prob,true)} × ${money(n.children[1].cum + n.children[1].ev - n.children[1].value)} = ${money(n.ev)}. Try a different success rate.`;
+  // Keep the minus sign with its amount when the worked calculation wraps.
+  const lessonBody = $('#lesson-body');
+  lessonBody.innerHTML = esc(lessonBody.textContent).replace(/−(?:[$€£]|CHF )?[\d,.]+/g, '<span style="white-space:nowrap">$&</span>');
+  for (const b of $$('[data-try]')) b.setAttribute('aria-pressed', Number(b.dataset.try) === Math.round(constVal(x.likely) * 1e8)/1e6);
+}
+$('#dismiss').onclick = () => { S.dismissed = true; lesson(); store.set(snapshot()); };
+for (const b of $$('[data-try]')) b.onclick = () => {
+  remember();
+  const x = S.numbers.find(x => x.name === 'chance_coaching_works');
+  if (!x) return;
+  x.likely = b.dataset.try + '%';
+  $('#r-' + x.id + ' [data-f="likely"]').value = x.likely;
+  refresh(0);
+};
+document.querySelector('a[href="#side"]').onclick = () => { S.sideHidden = false; applySide(); };
+
+// The file contains inputs only. Recompute all outputs on load and never inject file markup.
+$('#export').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({foldback:1, tree:S}, null, 2)], {type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url; link.download = 'foldback.json'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  toast('Export includes all your inputs. Keep the file private.');
+};
+function readTree(text) {
+  const {foldback, tree:t} = JSON.parse(text);
+  function check(ok) { if (!ok) throw new Error('Invalid tree'); }
+  const string = x => typeof x === 'string';
+  const ids = new Set();
+  function identifier(id) {
+    check(string(id) && /^[obv][a-z0-9]+$/.test(id) && !ids.has(id));
+    ids.add(id);
+    return id;
+  }
+  check(foldback === 1 && string(t.title) && ['$', '€', '£', 'CHF ', ''].includes(t.cur) &&
+    Number.isInteger(t.seed) && t.seed >= 0 && t.seed <= 999999999 && Array.isArray(t.options) && t.options.length && Array.isArray(t.numbers));
+  const node = (n, depth) => {
+    check(depth < 100 && string(n.label) && string(n.value) && (!depth || string(n.prob)) && Array.isArray(n.branches));
+    return {id:identifier(n.id), label:n.label, ...(depth ? {prob:n.prob} : {}), value:n.value, branches:n.branches.map(x => node(x, depth + 1))};
+  };
+  const options = t.options.map(o => node(o, 0));
+  const numbers = t.numbers.map(v => {
+    const {name, desc, likely, low, high, evType, evStrength} = v;
+    check([name, desc, likely, low, high, evType, evStrength].every(string) && /^[A-Za-z_]\w*$/.test(name) &&
+      EV_TYPES.some(([k]) => k === evType) && EV_STRENGTH.some(([k]) => k === evStrength));
+    return {id:identifier(v.id), name, desc, likely, low, high, evType, evStrength};
+  });
+  const diag = {on:!!t.diag?.on};
+  for (const k of ['name','acc','cost']) if (string(t.diag?.[k])) diag[k] = t.diag[k];
+  return {title:t.title, baseline:string(t.baseline) ? t.baseline : '', period:string(t.period) ? t.period : '', cur:t.cur, seed:t.seed, tpl:t.tpl === 'sam' ? 'sam' : 'blank', options, numbers, diag,
+    vsId:ids.has(t.vsId) ? t.vsId : undefined, deepOpen:!!t.deepOpen, noteOpen:!!t.noteOpen, dismissed:!!t.dismissed};
+}
+for (const b of $$('[data-import]')) b.onclick = () => $('#import-file').click();
+$('#import-file').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  e.target.value = '';
+  let next;
+  try { next = readTree(await file.text()); }
+  catch { toast('Could not open this file. Choose a Foldback JSON export.'); return; }
+  remember(); S = next; showWorkspace(); renderAll(); treeZoom.auto(); toast('Imported the tree', true);
+};
 
 // ---------- demo video ----------
 // Served from the same site as the app, so watching it involves no third party. Nothing downloads until the window
@@ -1442,7 +1980,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-welc
       return { lo, hi, ml: Number.isFinite(ml) ? ml : (lo + hi) / 2 };
     } catch (e) { if (Array.isArray(e)) return { err: e[1], f: e[0] }; throw e; }
   }
-  const in100 = v => numf(Math.round(v * 1000) / 10); // a chance as "how many in 100"
+  const in100 = v => numf(+(v * 100).toFixed(8)); // a chance as "how many in 100"
   // plain words for the summary screen
   function say(x, isP) {
     const r = read(x, isP); if (r.err) return '?';
@@ -1457,7 +1995,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-welc
     if (rows.some(r => r.err)) return { html: `The last way, ${last}, takes whatever is left.` };
     const sum = f => rows.reduce((s, r) => s + r[f], 0), hi = sum('hi');
     if (hi > 1 + 1e-9) return { warn: true, html: `The “Most” column adds up to ${in100(hi)} in 100. Keep it at 100 or less, so ${last} never drops below zero.` };
-    const L = 1 - hi, U = 1 - sum('lo'), M = 1 - sum('ml');
+    const L = Math.max(0, 1 - hi), U = Math.max(0, 1 - sum('lo')), M = Math.max(0, 1 - sum('ml'));
     const share = L === U ? `${in100(L)} in 100` : `${in100(L)} to ${in100(U)} in 100`;
     return { share: L === U ? share : `${share}, most likely ${in100(M)}`, html: `That leaves ${share} for ${last}${L === U ? '' : ` (most likely ${in100(M)})`}.` };
   }
@@ -1477,7 +2015,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-welc
   function screen(s) {
     const o = s.o, a = o && ans(o.id), L = o && q(o.label), P = o && `a.${o.id}`;
     switch (s.k) {
-      case 'title': return `<h3 id="wiz-q">What are you deciding?</h3><p class="wiz-note">Put it as a choice you will actually make.</p>${inp('title', W.title, 'e.g. ' + W.ex.title)}`;
+      case 'title': return `<h3 id="wiz-q">What are you deciding?</h3><p class="wiz-note">Put it as a choice you will actually make.</p>${inp('title', W.title, 'e.g. ' + W.ex.title, 'aria-labelledby="wiz-q"')}`;
       case 'opts': return `<h3 id="wiz-q">What could you do?</h3><p class="wiz-note">List the options you are really choosing between. If carrying on as you are is one of them, include it: it is often the one to beat.</p>
         <ol class="wiz-opts">${W.opts.map((x, i) => `<li><div class="wiz-row">${inp('opt.' + x.id, x.label, W.ex.opts[i] ? 'e.g. ' + W.ex.opts[i] : 'Another option', `aria-label="Option ${i + 1}"`)}${W.opts.length > 2 ? `<button class="wiz-del" data-wdel="${x.id}" aria-label="Remove option ${i + 1}">✕</button>` : ''}</div></li>`).join('')}</ol>
         ${W.opts.length < 5 ? '<button class="btn" data-wadd>+ Another option</button>' : ''}`;
@@ -1537,16 +2075,16 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-welc
     const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+/, '').slice(0, 28).replace(/_+$/, '') || 'item';
     // shared-number names: plain words, with a prefix only where a name would start with a digit or clash with a formula word
     const RES = new Set('rest true false min max abs sqrt exp log ln log10 pow round floor ceil if clamp zbar normcdf norminv'.split(' '));
-    const name = base => { if (!/^[a-z]/.test(base) || RES.has(base)) base = 'n_' + base; let k = base, i = 2; while (taken.has(k)) k = base + '_' + i++; taken.add(k); return k; };
-    const fA = x => { const r = Math.round(x * 100) / 100; return Math.abs(r) >= 1000 && r % 1000 === 0 ? r / 1000 + 'k' : String(r); };
-    const fP = p => +(p * 100).toFixed(1) + '%';
+    const name = base => { if (!/^[a-z]/.test(base) || RES.has(base) || Object.hasOwn(Object.prototype, base)) base = 'n_' + base; let k = base, i = 2; while (taken.has(k)) k = base + '_' + i++; taken.add(k); return k; };
+    const fA = x => { const r = +x.toPrecision(14); return Math.abs(r) >= 1000 && r % 1000 === 0 ? r / 1000 + 'k' : String(r); };
+    const fP = p => +(p * 100).toFixed(10) + '%';
     // one answer becomes a shared number, with the sign set by cost or gain; nothing at all stays a plain 0
     const num = (x, isP, base, desc, ev = x.ev) => { const r = read(x, isP); if (r.none) return '0';
       const sg = !isP && x.kind === 'cost' ? -1 : 1, f = isP ? fP : fA; let lo = sg * r.lo, hi = sg * r.hi; if (lo > hi) [lo, hi] = [hi, lo];
       const v = Nm(name(base), f(sg * r.ml), r.exact ? '' : f(lo), r.exact ? '' : f(hi), ev || '', '', desc); nums.push(v); return v.name; };
     const what = (x, cost, gain) => x.kind === 'cost' ? cost : gain;
     // a way named the same under two options ("It works") gets its option added, so the results can tell them apart
-    const seen = {}; named().forEach(o => { const a = ans(o.id); if (a.shape === 'two') a.ways.forEach(w => { const k = w.label.trim().toLowerCase(); seen[k] = (seen[k] || 0) + 1; }); });
+    const seen = Object.create(null); named().forEach(o => { const a = ans(o.id); if (a.shape === 'two') a.ways.forEach(w => { const k = w.label.trim().toLowerCase(); seen[k] = (seen[k] || 0) + 1; }); });
     const options = named().map(o => { const a = ans(o.id), L = o.label.trim(), sl = slug(L);
       if (a.shape !== 'two') return Op(L, num(a.sure, false, sl, what(a.sure, `the cost of “${L}”`, `the gain from “${L}”`)));
       const n = a.ways.length - 1, tag = x => seen[x.toLowerCase()] > 1 ? ` (${L})` : '';
@@ -1555,8 +2093,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-welc
         return Br(g, i < n ? num(w.p, true, 'chance_' + slug(g), `the chance of “${g}”${tag(g)}`, a.pev) : '', num(w.v, false, 'if_' + slug(g), what(w.v, `the cost of “${g}”`, `the gain from “${g}”`) + tag(g))); }));
     });
     remember();
-    S = { cur: cur(), seed: S.seed == null ? SEED : S.seed, tpl: 'blank', diag: {}, title: W.title.trim(), numbers: nums, options };
-    W = null; dlg.close(); renderAll(); treeZoom.auto(); toast('Built your tree. Change anything right on it', true);
+    S = { cur: cur(), seed: S.seed == null ? SEED : S.seed, tpl: 'blank', diag: {}, title: W.title.trim(), baseline:W.base === 'other' ? W.baseText.trim() : 'things as they are today', period:W.period.trim(), numbers: nums, options };
+    W = null; dlg.close(); showWorkspace(); renderAll(); treeZoom.auto(); toast('Built your tree. Change anything right on it', true);
   }
 
   // ---- showing and moving ----
@@ -1576,7 +2114,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-welc
     $('[data-wiz="next"]', dlg).textContent = s.k === 'review' ? 'Build my tree' : 'Next';
     $('[data-wiz="restart"]', dlg).hidden = !W.step;
     $('#wiz-err').textContent = '';
-    if (focusFirst) { const f = $('input:checked, .wiz-in', body) || $('input', body); if (f && matchMedia('(hover:hover)').matches) f.focus(); body.scrollTop = 0; }
+    if (focusFirst) { const f = $('input:checked, .wiz-in', body) || $('input', body); if (f && matchMedia('(hover:hover)').matches) f.focus(); else { $('#wiz-q').tabIndex = -1; $('#wiz-q').focus(); } body.scrollTop = 0; }
     else if (keep) { const el = $$('[data-w]', body).find(e => e.dataset.w === keep[0] && (keep[1] == null || e.value === keep[1])); if (el) el.focus(); }
   }
   // paths: title, opt.<id>, a.<option>.shape|pev, a.<option>.sure.<field>, a.<option>.ways.<way>.label, a.<option>.ways.<way>.p|v.<field>
@@ -1631,9 +2169,10 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-welc
 const firstInTab = !store.get(); // no tree yet in this tab: offer the ways to start
 try { localStorage.removeItem('foldback2:help-seen'); } catch (e) { } // no longer used
 load(); applyTheme(themeMode());
-renderAll(); treeZoom.auto();
-if (document.fonts) document.fonts.ready.then(() => { layout(); sizeTitle(); treeZoom.auto(); }); // web fonts widen the cards once they arrive
-if (firstInTab) welcome.showModal();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(themeMode()));
+if (!firstInTab) { renderAll(); treeZoom.auto(); }
+
+if (firstInTab) showStart(false);
 window.addEventListener('beforeunload', e => { if (edited()) { e.preventDefault(); e.returnValue = ''; } });
 })();
 </script>

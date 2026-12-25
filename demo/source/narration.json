@@ -3,13 +3,13 @@
   "id": "i1",
   "part": "Intro",
   "text": "This is Foldback: decision trees for people decisions, like whether to replace someone, or how to respond to an outside offer. It starts by asking how you'd like to begin.",
-  "screen": "The \"Welcome to Foldback\" window that every visitor sees first."
+  "screen": "Foldback start screen with both the editor and the interactive example."
  },
  {
   "id": "i1b",
   "part": "Intro",
   "text": "Build it with me, which we'll use in a moment. A worked example. A short demo. Or a blank tree. Let's explore the example first.",
-  "screen": "Cursor moves over the four choices, then clicks \"Explore an example\"."
+  "screen": "The pointer visits the guided builder, example, demo and blank tree, then opens the Sam example."
  },
  {
   "id": "i2",
@@ -33,7 +33,7 @@
   "id": "w1",
   "part": "Build it with me",
   "text": "Starting from a blank page is hard, so let's use 'Build it with me', the recommended choice on the welcome screen. It asks one question per screen.",
-  "screen": "Click \"Build it with me\"; the wizard opens."
+  "screen": "Return to the start screen and select “Build it with me”."
  },
  {
   "id": "w2",
@@ -147,7 +147,7 @@
   "id": "r4",
   "part": "Results",
   "text": "The chart shows each option's likely value, how widely it could land, and how often it comes out best.",
-  "screen": "\"Each option\" chart highlighted."
+  "screen": "Expected values, simulation intervals and share of first places."
  },
  {
   "id": "r5",
